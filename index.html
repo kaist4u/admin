@@ -1,0 +1,2524 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="같이행정사" />
+  <title>같이[가치]토탈솔루션 · 같이행정사 사무소 통합관리</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: {
+              950: '#091529',
+              900: '#0F223D',
+              800: '#183257',
+              700: '#244573',
+              50: '#EEF3F9'
+            },
+            gold: {
+              600: '#A6833E',
+              500: '#C5A059',
+              400: '#D4B577',
+              100: '#F7F0E2',
+              50: '#FBF8F1'
+            },
+            ivory: '#F6F7FA'
+          },
+          fontFamily: {
+            sans: ['"Noto Sans KR"', '-apple-system', '"Apple SD Gothic Neo"', 'sans-serif']
+          },
+          boxShadow: {
+            'card': '0 4px 20px -2px rgba(15, 34, 61, 0.06), 0 2px 6px -1px rgba(15, 34, 61, 0.03)',
+            'elevated': '0 12px 32px -6px rgba(15, 34, 61, 0.14)'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+    body {
+      font-family: 'Noto Sans KR', -apple-system, 'Apple SD Gothic Neo', sans-serif;
+      background-color: #F6F7FA;
+      color: #1E293B;
+      overflow-x: hidden;
+    }
+    .touch-btn { min-height: 44px; min-width: 44px; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+    .sidebar-transition { transition: transform 0.25s ease, width 0.25s ease; }
+
+    /* Print / PDF Styles for Official A4 Documents */
+    @media print {
+      @page { size: A4 portrait; margin: 12mm 13mm 12mm 13mm; }
+      body { background: #FFFFFF !important; color: #000000 !important; }
+      #app-shell, #toast-container, #custom-modal-backdrop, .no-print { display: none !important; }
+      #print-stage { display: block !important; position: static !important; width: 100% !important; margin: 0 !important; padding: 0 !important; }
+      .print-break-inside-avoid { break-inside: avoid; page-break-inside: avoid; }
+      .print-page-break { break-before: page; page-break-before: always; }
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    }
+    #print-stage { display: none; }
+  </style>
+</head>
+<body class="bg-ivory text-slate-800 antialiased selection:bg-gold-100 selection:text-navy-900">
+
+  <!-- ==================== MAIN APP SHELL ==================== -->
+  <div id="app-shell" class="min-h-screen flex flex-col lg:flex-row">
+    <div id="sidebar-backdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-navy-950/50 backdrop-blur-xs z-30 hidden lg:hidden"></div>
+
+    <!-- LEFT SIDEBAR -->
+    <aside id="sidebar" class="sidebar-transition fixed lg:sticky top-0 left-0 z-40 h-screen w-72 bg-navy-900 text-white flex flex-col shadow-elevated -translate-x-full lg:translate-x-0 shrink-0">
+      <div class="p-5 border-b border-white/10 flex items-center justify-between">
+        <div class="flex items-center gap-3 cursor-pointer" onclick="navigate('dashboard')">
+          <div id="sidebar-logo-wrap" class="w-11 h-11 rounded-xl bg-navy-800 border border-gold-500/40 flex items-center justify-center shrink-0 overflow-hidden shadow-inner"></div>
+          <div class="min-w-0">
+            <div class="text-[11px] font-semibold tracking-wider text-gold-400 uppercase truncate">같이[가치] 토탈솔루션</div>
+            <div id="sidebar-office-name" class="text-sm font-bold text-white truncate">같이행정사 사무소</div>
+          </div>
+        </div>
+        <button onclick="toggleSidebar(false)" class="lg:hidden touch-btn text-slate-300 hover:text-white flex items-center justify-center rounded-lg">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <nav class="flex-1 overflow-y-auto py-4 px-3 space-y-1.5" id="main-nav">
+        <button data-nav="dashboard" onclick="navigate('dashboard')" class="nav-item w-full touch-btn flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-medium transition-all">
+          <i class="fa-solid fa-chart-pie w-5 text-center"></i>
+          <span>대시보드</span>
+        </button>
+        <button data-nav="cases" onclick="navigate('cases')" class="nav-item w-full touch-btn flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-medium transition-all">
+          <i class="fa-solid fa-briefcase w-5 text-center"></i>
+          <span>사건·위임 통합관리</span>
+          <span id="nav-badge-cases" class="ml-auto text-xs px-2 py-0.5 rounded-full bg-gold-500/20 text-gold-400 font-semibold">0</span>
+        </button>
+        <button data-nav="clients" onclick="navigate('clients')" class="nav-item w-full touch-btn flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-medium transition-all">
+          <i class="fa-solid fa-users w-5 text-center"></i>
+          <span>고객 CRM & 사후관리</span>
+          <span id="nav-badge-aftercare" class="ml-auto text-xs px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-semibold">0</span>
+        </button>
+        <button data-nav="registry" onclick="navigate('registry')" class="nav-item w-full touch-btn flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-medium transition-all">
+          <i class="fa-solid fa-book-bookmark w-5 text-center"></i>
+          <span>행정사 업무처리부</span>
+        </button>
+        <button data-nav="finance" onclick="navigate('finance')" class="nav-item w-full touch-btn flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-medium transition-all">
+          <i class="fa-solid fa-won-sign w-5 text-center"></i>
+          <span>수입·지출 장부</span>
+        </button>
+        <button data-nav="vault" onclick="navigate('vault')" class="nav-item w-full touch-btn flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-medium transition-all">
+          <i class="fa-solid fa-folder-open w-5 text-center"></i>
+          <span>서식·자료 보관함</span>
+        </button>
+        <div class="pt-3 mt-3 border-t border-white/10">
+          <button data-nav="settings" onclick="navigate('settings')" class="nav-item w-full touch-btn flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-medium transition-all">
+            <i class="fa-solid fa-sliders w-5 text-center"></i>
+            <span>사무소 설정 & 백업</span>
+          </button>
+        </div>
+      </nav>
+
+      <div class="p-4 m-3 rounded-xl bg-navy-800/80 border border-white/10 text-xs space-y-1">
+        <div class="flex items-center justify-between text-gold-400 font-semibold">
+          <span><i class="fa-solid fa-shield-halved mr-1.5"></i>오프라인 안전저장</span>
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        </div>
+        <div class="text-slate-300 truncate" id="sidebar-phone-1">대표: 055-852-5338</div>
+        <div class="text-slate-400 truncate" id="sidebar-phone-2">모바일: 010-7374-5738</div>
+      </div>
+    </aside>
+
+    <!-- RIGHT MAIN CONTENT AREA -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <button onclick="toggleSidebar(true)" class="lg:hidden touch-btn flex items-center justify-center rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-900">
+            <i class="fa-solid fa-bars text-lg"></i>
+          </button>
+          <div class="min-w-0">
+            <h1 id="page-title" class="text-lg sm:text-xl font-bold text-navy-900 truncate">대시보드</h1>
+            <p id="page-subtitle" class="text-xs text-slate-500 truncate hidden sm:block">같이[가치]토탈솔루션 같이행정사 사무소 통합 업무 현황</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button onclick="openNewCaseModal()" class="touch-btn px-3.5 sm:px-4 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs sm:text-sm font-semibold shadow-sm flex items-center gap-2 transition">
+            <i class="fa-solid fa-plus text-gold-400"></i>
+            <span class="hidden sm:inline">신규 상담·사건 접수</span>
+            <span class="sm:hidden">신규접수</span>
+          </button>
+          <button onclick="navigate('registry')" class="touch-btn px-3 py-2 rounded-xl bg-gold-50 hover:bg-gold-100 text-navy-900 border border-gold-400/40 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition" title="행정사 업무처리부">
+            <i class="fa-solid fa-book-bookmark text-gold-600"></i>
+            <span class="hidden md:inline">업무처리부</span>
+          </button>
+          <button onclick="exportBackupJSON()" class="touch-btn px-3 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs sm:text-sm font-medium flex items-center gap-1.5 transition" title="JSON 백업">
+            <i class="fa-solid fa-cloud-arrow-down text-navy-700"></i>
+            <span class="hidden xl:inline">JSON 백업</span>
+          </button>
+        </div>
+      </header>
+
+      <main id="main-view" class="flex-1 p-4 sm:p-6 max-w-[1600px] w-full mx-auto"></main>
+    </div>
+  </div>
+
+  <!-- ==================== PRINT / PDF STAGE ==================== -->
+  <div id="print-stage"></div>
+
+  <!-- ==================== CUSTOM MODAL BACKDROP ==================== -->
+  <div id="custom-modal-backdrop" class="fixed inset-0 bg-navy-950/60 backdrop-blur-xs z-50 hidden items-center justify-center p-3 sm:p-6 overflow-y-auto">
+    <div id="custom-modal-box" class="bg-white rounded-2xl shadow-elevated w-full max-w-3xl max-h-[92vh] flex flex-col overflow-hidden"></div>
+  </div>
+
+  <!-- ==================== TOAST CONTAINER ==================== -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <script>
+    /* =========================================================================
+       1. CONSTANTS, PRACTICE AREAS (양식06 기준 4대 분류), DEFAULT CHECKLISTS
+       ========================================================================= */
+    const STORAGE_KEY = 'gachi_admin_office_v2';
+    const IDB_NAME = 'GachiMediaDB_v2';
+    const IDB_STORE = 'media';
+
+    const WORK_CATEGORIES = {
+      '인허가/면허': {
+        id: '인허가/면허',
+        label: '[인허가/면허] 식약처, 폐기물, 화장품, 건설업, 공장등록, 행정대행 등',
+        short: '인허가/면허',
+        keywords: ['인허가', '면허', '식약처', '폐기물', '화장품', '건설업', '공장', '공장등록', '농지', '산지', '개발행위', '영업허가', '행정대행'],
+        defaultDays: 21,
+        defaultFee: { retainer: 1000000, success: 1000000, otherExpense: 50000 }
+      },
+      '행정심판/구제': {
+        id: '행정심판/구제',
+        label: '[행정심판/구제] 음주운전 구제, 영업정지/취소, 학교폭력 재심, 소청심사',
+        short: '행정심판/구제',
+        keywords: ['행정심판', '구제', '음주운전', '영업정지', '영업취소', '면허취소', '학교폭력', '재심', '소청심사', '과태료', '과징금', '이의신청'],
+        defaultDays: 30,
+        defaultFee: { retainer: 1100000, success: 1100000, otherExpense: 40000 }
+      },
+      '출입국/외국인': {
+        id: '출입국/외국인',
+        label: '[출입국/외국인] 비자(F4, E7 등), 국적취득, 영주권, 사범심사',
+        short: '출입국/외국인',
+        keywords: ['출입국', '외국인', '비자', 'F4', 'F-4', 'E7', 'E-7', 'F2', 'F5', 'F6', '국적', '귀화', '영주권', '사범심사', '체류', '초청'],
+        defaultDays: 14,
+        defaultFee: { retainer: 500000, success: 500000, otherExpense: 130000 }
+      },
+      '기타 전문업무': {
+        id: '기타 전문업무',
+        label: '[기타 전문업무] 국가유공자(보훈), 비영리법인/조합 설립, 토지보상, 내용증명',
+        short: '기타 전문업무',
+        keywords: ['국가유공자', '보훈', '비영리', '법인', '조합', '토지보상', '수용재결', '내용증명', '사실조사', '합의서', '진정서'],
+        defaultDays: 20,
+        defaultFee: { retainer: 600000, success: 600000, otherExpense: 30000 }
+      }
+    };
+
+    const CONCLUSIONS = ['수임 계약 체결', '검토 후 회신(보류)', '타 전문자격사 이관', '거절'];
+    const REVIEW_STATUSES = ['접수 완료', '정상 심사 중', '보완 진행 중', '승인·인용 완료', '기타'];
+    const DELIVERED_DOCS_OPTS = ['접수증', '허가증·신고필증', '재결서·통지서', '기타'];
+    const RECEIPT_TYPES = ['현금영수증', '세금계산서', '영수증', '미발행'];
+    const EXPENSE_PRESETS = ['인지대', '증지대', '공증·번역비', '등기·우편료', '출장·교통비', '서류발급비', '기타 실비'];
+
+    function createDefault8Steps() {
+      return [
+        { id: uid('st'), step: '1. 상담 및 사실관계 확인', content: '', date: '', done: false },
+        { id: uid('st'), step: '2. 자료 검토', content: '', date: '', done: false },
+        { id: uid('st'), step: '3. 업무 범위 확정', content: '', date: '', done: false },
+        { id: uid('st'), step: '4. 위임 및 계약', content: '', date: '', done: false },
+        { id: uid('st'), step: '5. 서류작성 및 제출', content: '', date: '', done: false },
+        { id: uid('st'), step: '6. 보완 요청 대응', content: '', date: '', done: false },
+        { id: uid('st'), step: '7. 결과 안내', content: '', date: '', done: false },
+        { id: uid('st'), step: '8. 사건 종결', content: '', date: '', done: false }
+      ];
+    }
+
+    function createDefaultDocChecklist() {
+      return [
+        { id: uid('dc'), group: '기본 서류 (의뢰인)', item: '위임장 (서명 또는 인감 날인 확인)', issuer: '의뢰인 / 행정사', status: '미비' },
+        { id: uid('dc'), group: '기본 서류 (의뢰인)', item: '신분증 사본, 인감증명서, 사업자등록증 등', issuer: '의뢰인', status: '미비' },
+        { id: uid('dc'), group: '법정 요건 서류 (본인)', item: '신청서 / 행정심판 청구서 (지정 법정양식 사용)', issuer: '행정사', status: '진행' },
+        { id: uid('dc'), group: '법정 요건 서류 (본인)', item: '사업계획서, 정관, 도면 등 인허가 핵심 요건 서류', issuer: '행정사 / 의뢰인', status: '진행' },
+        { id: uid('dc'), group: '법정 요건 서류 (본인)', item: '결격사유 조회를 위한 기본증명서 등', issuer: '주민센터', status: '미비' },
+        { id: uid('dc'), group: '추가 소명 자료 (입증/보완)', item: '사실조사확인서, 현장 사진, 녹취록 등 객관적 입증자료', issuer: '행정사', status: '미비' },
+        { id: uid('dc'), group: '추가 소명 자료 (입증/보완)', item: '탄원서, 반성문, 표창장 등 행정처분 감경 요소 증빙', issuer: '의뢰인', status: '해당없음' }
+      ];
+    }
+
+    function createDefaultProcessChecklist() {
+      return [
+        { id: uid('pc'), title: '1. 위임장 및 신분확인 서류', detail: '의뢰인 제공 (인감증명서, 신분증 사본, 사업자등록증 등)', options: ['완료', '미비'], status: '미비' },
+        { id: uid('pc'), title: '2. 신청서 / 청구서 본안 기안', detail: '행정사 작성 (법령 근거 및 논리 전개)', options: ['초안', '확정'], status: '초안' },
+        { id: uid('pc'), title: '3. 입증자료 / 첨부서류 수집', detail: '도면, 사진, 사실조사확인서, 재무제표, 탄원서 등', options: ['진행중', '완료'], status: '진행중' }
+      ];
+    }
+
+    function getDefaultLogoSVG(size = 42) {
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="64" height="64" rx="14" fill="#0F223D"/>
+          <path d="M32 7L53 15V31C53 44.5 43.8 54.4 32 58C20.2 54.4 11 44.5 11 31V15L32 7Z" stroke="#C5A059" stroke-width="2.4" fill="#183257"/>
+          <path d="M32 14V48" stroke="#C5A059" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M20 24H44" stroke="#D4B577" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M20 24L16 34H24L20 24Z" fill="#C5A059" fill-opacity="0.25" stroke="#C5A059" stroke-width="1.6" stroke-linejoin="round"/>
+          <path d="M44 24L40 34H48L44 24Z" fill="#C5A059" fill-opacity="0.25" stroke="#C5A059" stroke-width="1.6" stroke-linejoin="round"/>
+          <circle cx="32" cy="24" r="3" fill="#C5A059"/>
+          <path d="M25 48H39" stroke="#C5A059" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>
+      `;
+    }
+
+    /* =========================================================================
+       2. INDEXEDDB MEDIA & FILE VAULT STORAGE
+       ========================================================================= */
+    let idbInstance = null;
+    function openIDB() {
+      return new Promise((resolve, reject) => {
+        if (idbInstance) return resolve(idbInstance);
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE, { keyPath: 'id' });
+        };
+        req.onsuccess = (e) => { idbInstance = e.target.result; resolve(idbInstance); };
+        req.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    async function saveMediaToIDB(id, dataUrl, mimeType, name) {
+      try {
+        const db = await openIDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_STORE, 'readwrite');
+          tx.objectStore(IDB_STORE).put({ id, dataUrl, mimeType, name, savedAt: new Date().toISOString() });
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = (e) => reject(e.target.error);
+        });
+      } catch (err) { return false; }
+    }
+
+    async function getMediaFromIDB(id) {
+      try {
+        const db = await openIDB();
+        return new Promise((resolve) => {
+          const tx = db.transaction(IDB_STORE, 'readonly');
+          const req = tx.objectStore(IDB_STORE).get(id);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        });
+      } catch (err) { return null; }
+    }
+
+    async function deleteMediaFromIDB(id) {
+      try {
+        const db = await openIDB();
+        return new Promise((resolve) => {
+          const tx = db.transaction(IDB_STORE, 'readwrite');
+          tx.objectStore(IDB_STORE).delete(id);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        });
+      } catch (err) { return false; }
+    }
+
+    /* =========================================================================
+       3. STATE & SAMPLE DATA (3 REALISTIC CASES)
+       ========================================================================= */
+    let state = null;
+    let currentRoute = 'dashboard';
+    let activeCaseId = null;
+    let activeCaseTab = 'intake';
+    let mediaCache = {};
+
+    const uid = (prefix = 'id') => `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    const fmtWon = (n) => (Number(n) || 0).toLocaleString('ko-KR') + '원';
+    const esc = (str) => String(str == null ? '' : str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+
+    function getDefaultSettings() {
+      return {
+        officeName: '같이[가치]토탈솔루션 같이행정사 사무소',
+        shortName: '같이행정사 사무소',
+        regNo: '제2027-사천-001호',
+        repName: '대표 행정사',
+        phoneOffice: '055-852-5338',
+        phoneMobile1: '010-7374-5738',
+        phoneMobile2: '010-7223-5738',
+        address: '경상남도 사천시 사천읍 (상세주소 입력)',
+        bankAccount: '농협은행 302-0000-0000-00 (예금주: 같이행정사 사무소)',
+        footerBrand: '같이[가치] 토탈 솔루션 · 공인중개사 · 행정사 · 매수신청대리 · 카이스트 수학과학 전문학원 / 055-852-5338, 010-7374-5738',
+        contractClause: '본 위임사무는 행정사법에 따른 독립된 행정업무 대행 서비스로서, 관할 행정기관의 최종 심사 결과는 법령 및 사실관계에 따라 달라질 수 있습니다. 수임인은 선량한 관리자의 주의의무를 다하여 성실히 업무를 수행하며, 위임인은 사실관계에 부합하는 자료를 적시에 제공하여야 합니다.',
+        customLogoId: null
+      };
+    }
+
+    function createSampleData() {
+      const today = new Date();
+      const fmtDate = (offset) => {
+        const d = new Date(today);
+        d.setDate(d.getDate() + offset);
+        return d.toISOString().split('T')[0];
+      };
+      const addYears = (dateStr, yrs) => {
+        const d = new Date(dateStr + 'T00:00:00');
+        d.setFullYear(d.getFullYear() + yrs);
+        return d.toISOString().split('T')[0];
+      };
+
+      const samplePhotoSvg = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`
+        <svg xmlns="http://www.w3.org/2000/svg" width="800" height="480" viewBox="0 0 800 480">
+          <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#183257"/><stop offset="100%" stop-color="#0F223D"/></linearGradient></defs>
+          <rect width="800" height="480" fill="url(#g)"/>
+          <rect x="36" y="36" width="728" height="408" rx="14" fill="#FFFFFF" fill-opacity="0.06" stroke="#C5A059" stroke-width="2"/>
+          <text x="400" y="205" font-family="sans-serif" font-size="26" font-weight="bold" fill="#C5A059" text-anchor="middle">현장 점검 채증 사진 (샘플)</text>
+          <text x="400" y="248" font-family="sans-serif" font-size="17" fill="#E2E8F0" text-anchor="middle">사천시 벌용동 음식점 출입구 신분증 확인 안내문 및 CCTV 설치 현황</text>
+          <text x="400" y="292" font-family="sans-serif" font-size="13" fill="#94A3B8" text-anchor="middle">같이[가치]토탈솔루션 같이행정사 사무소 · ${fmtDate(-7)}</text>
+        </svg>
+      `);
+
+      const clients = [
+        { id: 'cli_1', clientNo: 'GC-2026-001', name: '김도현 (바다향기)', phone: '010-4821-3910', address: '경상남도 사천시 벌용동 중앙로 142, 1층', memo: '일반음식점 운영. 생계형 사업자로 신속한 집행정지 및 감경 구제 필요.' },
+        { id: 'cli_2', clientNo: 'GC-2026-002', name: '(주)한려에코테크 (박성진)', phone: '010-9134-7725', address: '경상남도 사천시 축동면 길평길 88', memo: '폐기물 종합재활용업 및 공장등록 일괄 인허가 의뢰 법인.' },
+        { id: 'cli_3', clientNo: 'GC-2026-003', name: '응우옌 반 민 ((주)사천정밀)', phone: '010-5509-8841', address: '경상남도 사천시 사남면 공단2로 77', memo: '핵심 기술인력 E-9 → E-7-4 숙련기능인력 비자 변경 완료.' }
+      ];
+
+      const steps1 = createDefault8Steps();
+      steps1[0] = { ...steps1[0], content: '영업정지 1개월 사전통지서 확인 및 사실관계 청취', date: fmtDate(-14), done: true };
+      steps1[1] = { ...steps1[1], content: 'CCTV 영상 및 신분증 확인 정황 자료 검토', date: fmtDate(-12), done: true };
+      steps1[2] = { ...steps1[2], content: '행정심판 본안 청구 + 집행정지 병행 확정', date: fmtDate(-11), done: true };
+      steps1[3] = { ...steps1[3], content: '위임계약 체결 및 착수금 110만원(VAT별도) 수납', date: fmtDate(-11), done: true };
+      steps1[4] = { ...steps1[4], content: '경남 행정심판위원회 온라인 청구서 및 집행정지 신청서 제출', date: fmtDate(-5), done: true };
+      steps1[5] = { ...steps1[5], content: '피청구인 답변서 반박 보충서면 및 상인회 탄원서 제출 예정', date: fmtDate(3), done: false };
+
+      const docs1 = createDefaultDocChecklist();
+      docs1[0].status = '완'; docs1[1].status = '완'; docs1[2].status = '완'; docs1[5].status = '완'; docs1[6].status = '미비';
+
+      const proc1 = createDefaultProcessChecklist();
+      proc1[0].status = '완료'; proc1[1].status = '확정'; proc1[2].status = '진행중';
+
+      const steps2 = createDefault8Steps();
+      steps2[0] = { ...steps2[0], content: '폐기물 재활용업 사업계획서 적정통보 및 공장등록 요건 상담', date: fmtDate(-6), done: true };
+      steps2[1] = { ...steps2[1], content: '토지이용계획 및 환경관련 법령 검토 완료', date: fmtDate(-5), done: true };
+      steps2[2] = { ...steps2[2], content: '폐기물처리업 사업계획서 + 공장등록 일괄 대행 확정', date: fmtDate(-4), done: true };
+      steps2[3] = { ...steps2[3], content: '위임계약 체결 및 착수금 수납 완료', date: fmtDate(-4), done: true };
+
+      const steps3 = createDefault8Steps().map((s, i) => ({
+        ...s,
+        content: ['비자 요건 점수제 진단(235점)', '고용계약·소득증빙 검토', 'E-7-4 변경 대행 확정', '위임계약 및 착수금 수납', '창원출입국 사천출장소 접수', '추가 재직증명 보완 완료', 'E-7-4 최종 허가 통보', '정산 완료 및 사후관리 전환'][i],
+        date: fmtDate(-40 + i * 4),
+        done: true
+      }));
+      const docs3 = createDefaultDocChecklist().map(d => ({ ...d, status: '완' }));
+      const proc3 = createDefaultProcessChecklist().map((p, i) => ({ ...p, status: i === 1 ? '확정' : '완료' }));
+
+      const cases = [
+        {
+          id: 'case_1',
+          manageNo: '2026-001',
+          clientId: 'cli_1',
+          consultDateTime: fmtDate(-14) + 'T10:30',
+          delegationDate: fmtDate(-11),
+          title: '사천시 일반음식점 영업정지 1개월 행정심판 구제 건',
+          category: '행정심판/구제',
+          agency: '경상남도 행정심판위원회 / 사천시청 위생과',
+          receiptNo: '경남행심-2026-0412',
+          dueDate: fmtDate(5),
+          completedDate: '',
+          facts: '청소년 주류제공 의심 신고로 식품위생법 위반 영업정지 1개월 사전통지 수령. 출입구 신분증 확인 노력 및 초범·생계곤란 사유 존재.',
+          opinion: '식품위생법 시행규칙 감경기준 적용 가능. 집행정지 인용 후 본안에서 과징금 전환 또는 1/2 이상 감경 도출 전략 수립.',
+          conclusion: '수임 계약 체결',
+          steps: steps1,
+          reviewStatus: '보완 진행 중',
+          reviewStatusEtc: '',
+          reviewSummary: '집행정지 신청 인용 결정 완료. 현재 피청구인(사천시청) 답변서 송달되어 상인회 탄원서 및 부채증명원 첨부한 보충서면 제출 준비 중.',
+          deliveredDocs: ['접수증'],
+          deliveredDocsEtc: '집행정지 결정문',
+          postCompliance: '재결 확정 전까지 영업 정상 유지 가능. 청소년 신분증 스캐너 비치 권장.',
+          docChecklist: docs1,
+          processChecklist: proc1,
+          afterCare: {
+            clientNotice: '재결일 통보 즉시 안내 및 결과에 따른 과징금 납부 기한 안내 예정',
+            pendingIssue: '인근 상인회 탄원서 서명부 수령 대기',
+            nextContactDate: fmtDate(2),
+            endDate: '',
+            retentionUntil: ''
+          },
+          extraLogs: [
+            { id: uid('el'), date: fmtDate(-11) + ' 14:20', channel: '방문', content: '위임장 날인 및 착수금 입금 확인. 현장 방문 일정 협의.', note: '계약서 교부 완료' },
+            { id: uid('el'), date: fmtDate(-7) + ' 15:40', channel: '전화', content: '현장 실사 완료 후 탄원서 양식 전달 및 부채증명원 발급 방법 안내.', note: '다음주 초 회신 예정' }
+          ],
+          fieldLogs: [
+            {
+              id: uid('fl'),
+              date: fmtDate(-7) + ' 14:30',
+              location: '사천시 벌용동 중앙로 142, 1층 바다향기',
+              status: '출입구 신분증 확인 안내문 및 CCTV 정상 작동 확인',
+              notes: '매장 입구 및 카운터 정면에 청소년 주류판매 금지 대형 안내문 부착 확인. CCTV 사각지대 없음.',
+              media: [{ id: 'sample_img_1', type: 'image', name: '현장실사_안내문.svg', caption: '출입구 신분증 확인 안내문 및 CCTV 설치 현황', includeInReport: true, inlineUrl: samplePhotoSvg }]
+            }
+          ],
+          fees: {
+            agreedTotal: 2200000,
+            vatMode: '별도',
+            retainer: 1100000,
+            successFee: 1100000,
+            successCond: '영업정지 1/2 이상 감경 또는 과징금 전환 시',
+            paidAmount: 1210000,
+            expenses: [
+              { id: uid('ex'), name: '등기·우편료', amount: 12500, note: '행정심판 부본 송달' },
+              { id: uid('ex'), name: '출장·교통비', amount: 30000, note: '벌용동 현장실사' }
+            ],
+            receiptType: '현금영수증',
+            memo: '착수금 110만원+부가세 11만원 수납 완료'
+          }
+        },
+        {
+          id: 'case_2',
+          manageNo: '2026-002',
+          clientId: 'cli_2',
+          consultDateTime: fmtDate(-6) + 'T14:00',
+          delegationDate: fmtDate(-4),
+          title: '축동면 폐기물 종합재활용업 사업계획서 및 공장등록 대행',
+          category: '인허가/면허',
+          agency: '사천시청 환경보호과 / 투자유치산단과',
+          receiptNo: '접수준비중',
+          dueDate: fmtDate(18),
+          completedDate: '',
+          facts: '축동면 소재 산업부지 내 합성수지 재활용 시설 설치를 위한 폐기물처리 사업계획서 및 공장등록 일괄 인허가 신청.',
+          opinion: '계획관리지역·공장용지 입지 요건 충족. 환경영향 저감방안 및 보관시설 배치도 보완 후 일괄 접수 진행.',
+          conclusion: '수임 계약 체결',
+          steps: steps2,
+          reviewStatus: '접수 완료',
+          reviewStatusEtc: '',
+          reviewSummary: '핵심 도면 및 환경성 검토서 초안 작성 중. 다음 주 사천시청 사전협의 예정.',
+          deliveredDocs: [],
+          deliveredDocsEtc: '',
+          postCompliance: '적정통보 수령 후 2년 내 시설 설치 및 최종 허가 신청 필수.',
+          docChecklist: createDefaultDocChecklist(),
+          processChecklist: createDefaultProcessChecklist(),
+          afterCare: {
+            clientNotice: '사업계획서 초안 검토 요청 예정',
+            pendingIssue: '법인 인감증명서 및 시설 배치도 CAD 파일 수령',
+            nextContactDate: fmtDate(3),
+            endDate: '',
+            retentionUntil: ''
+          },
+          extraLogs: [
+            { id: uid('el'), date: fmtDate(-4) + ' 11:00', channel: '방문', content: '위임계약 체결 및 착수금 150만원 입금 확인.', note: '세금계산서 발행 예정' }
+          ],
+          fieldLogs: [],
+          fees: {
+            agreedTotal: 3000000,
+            vatMode: '별도',
+            retainer: 1500000,
+            successFee: 1500000,
+            successCond: '사업계획 적정통보 및 공장등록 완료 시',
+            paidAmount: 1650000,
+            expenses: [{ id: uid('ex'), name: '서류발급비', amount: 25000, note: '지적도·등기부·건축물대장' }],
+            receiptType: '세금계산서',
+            memo: '법인 세금계산서 발행'
+          }
+        },
+        {
+          id: 'case_3',
+          manageNo: '2026-003',
+          clientId: 'cli_3',
+          consultDateTime: fmtDate(-40) + 'T11:00',
+          delegationDate: fmtDate(-35),
+          title: '외국인 근로자 E-7-4(숙련기능인력) 비자 체류자격 변경',
+          category: '출입국/외국인',
+          agency: '창원출입국·외국인사무소 사천출장소',
+          receiptNo: '출입국-2026-8812',
+          dueDate: fmtDate(-14),
+          completedDate: fmtDate(-12),
+          facts: '(주)사천정밀 장기근속 용접 기능인력 E-9에서 E-7-4 점수제 숙련기능인력 체류자격 변경 신청.',
+          opinion: '연봉·한국어능력·근속기간 합산 235점으로 기준점수 초과. 고용주 추천서 및 납세증명 구비하여 신속 허가 가능.',
+          conclusion: '수임 계약 체결',
+          steps: steps3,
+          reviewStatus: '승인·인용 완료',
+          reviewStatusEtc: '',
+          reviewSummary: 'E-7-4 숙련기능인력 체류자격 변경 최종 허가 완료 및 신규 외국인등록증 수령 교부 완료.',
+          deliveredDocs: ['접수증', '허가증·신고필증'],
+          deliveredDocsEtc: '신규 외국인등록증',
+          postCompliance: '체류기간 만료 4개월 전부터 연장 신청 가능. 주소지 변경 시 14일 이내 신고 필수.',
+          docChecklist: docs3,
+          processChecklist: proc3,
+          afterCare: {
+            clientNotice: '6개월 후 가족초청(F-3) 비자 가능 여부 안내 예정',
+            pendingIssue: '없음 (정산 및 교부 완료)',
+            nextContactDate: fmtDate(10),
+            endDate: fmtDate(-12),
+            retentionUntil: addYears(fmtDate(-12), 3)
+          },
+          extraLogs: [
+            { id: uid('el'), date: fmtDate(-12) + ' 16:00', channel: '카톡', content: 'E-7-4 최종 허가 통보 및 완료보고서 전달. 고용주 매우 만족.', note: '잔금 정산 완료' }
+          ],
+          fieldLogs: [],
+          fees: {
+            agreedTotal: 1000000,
+            vatMode: '별도',
+            retainer: 500000,
+            successFee: 500000,
+            successCond: 'E-7-4 체류자격 변경 허가 시',
+            paidAmount: 1230000,
+            expenses: [{ id: uid('ex'), name: '인지대', amount: 130000, note: '체류자격 변경 수수료 및 등록증' }],
+            receiptType: '세금계산서',
+            memo: '전액 정산 완료'
+          }
+        }
+      ];
+
+      const ledger = [
+        { id: uid('led'), date: fmtDate(-11), type: '수입', category: '수임료(착수금)', amount: 1210000, caseId: 'case_1', memo: '김도현 행정심판 착수금 (VAT포함)' },
+        { id: uid('led'), date: fmtDate(-7), type: '지출', category: '사건 실비', amount: 42500, caseId: 'case_1', memo: '김도현 건 등기우편 및 현장실사' },
+        { id: uid('led'), date: fmtDate(-4), type: '수입', category: '수임료(착수금)', amount: 1650000, caseId: 'case_2', memo: '(주)한려에코테크 인허가 착수금' },
+        { id: uid('led'), date: fmtDate(-12), type: '수입', category: '수임료(최종정산)', amount: 1230000, caseId: 'case_3', memo: '응우옌 반 민 E-7-4 보수 및 인지대 정산' },
+        { id: uid('led'), date: fmtDate(-3), type: '지출', category: '사무실 관리비', amount: 650000, caseId: '', memo: '이번 달 사무실 임대료 및 공과금' }
+      ];
+
+      return {
+        settings: getDefaultSettings(),
+        clients,
+        cases,
+        manualRegistry: [], // 직접 추가한 업무처리부 행
+        ledger,
+        vaultMeta: []
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          state = JSON.parse(raw);
+          if (!state.settings) state.settings = getDefaultSettings();
+          if (!state.manualRegistry) state.manualRegistry = [];
+          if (!state.vaultMeta) state.vaultMeta = [];
+        } else {
+          state = createSampleData();
+          saveState();
+        }
+      } catch (e) {
+        state = createSampleData();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        updateSidebarBadges();
+      } catch (e) {
+        showToast('저장 공간이 부족합니다. JSON 백업을 진행해주세요.', 'error');
+      }
+    }
+
+    /* =========================================================================
+       4. UTILITIES (FINANCIALS, D-DAY, TOAST, MODAL, IPAD ACTIONS)
+       ========================================================================= */
+    function getClient(id) {
+      return state.clients.find(c => c.id === id) || { clientNo: '-', name: '미지정', phone: '', address: '', memo: '' };
+    }
+
+    function calcDDay(dateStr) {
+      if (!dateStr) return { text: '-', days: 999, badge: 'bg-slate-100 text-slate-500' };
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      const target = new Date(dateStr + 'T00:00:00');
+      const diff = Math.round((target - today) / 86400000);
+      if (diff < 0) return { text: `D+${Math.abs(diff)}`, days: diff, badge: 'bg-slate-200 text-slate-600' };
+      if (diff === 0) return { text: 'D-Day', days: 0, badge: 'bg-rose-600 text-white font-bold' };
+      if (diff <= 7) return { text: `D-${diff}`, days: diff, badge: 'bg-rose-100 text-rose-700 font-bold' };
+      if (diff <= 14) return { text: `D-${diff}`, days: diff, badge: 'bg-amber-100 text-amber-700 font-semibold' };
+      return { text: `D-${diff}`, days: diff, badge: 'bg-emerald-50 text-emerald-700' };
+    }
+
+    function calcCaseFinance(c) {
+      const f = c.fees || { agreedTotal: 0, vatMode: '별도', retainer: 0, successFee: 0, paidAmount: 0, expenses: [] };
+      const agreed = Number(f.agreedTotal) || 0;
+      const vat = f.vatMode === '별도' ? Math.round(agreed * 0.1) : 0;
+      const totalFeeWithVat = agreed + vat;
+      const totalExpenses = (f.expenses || []).reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      const grandTotal = totalFeeWithVat + totalExpenses;
+      const paid = Number(f.paidAmount) || 0;
+      const balance = grandTotal - paid;
+      return { agreed, vat, totalFeeWithVat, totalExpenses, grandTotal, paid, balance };
+    }
+
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colors = type === 'error' ? 'bg-rose-600 text-white' : type === 'info' ? 'bg-navy-900 text-white' : 'bg-emerald-700 text-white';
+      const icon = type === 'error' ? 'fa-circle-exclamation' : type === 'info' ? 'fa-circle-info' : 'fa-circle-check';
+      el.className = `pointer-events-auto ${colors} px-4 py-3 rounded-xl shadow-elevated flex items-center gap-2.5 text-sm font-medium transition-all duration-300 translate-y-2 opacity-0`;
+      el.innerHTML = `<i class="fa-solid ${icon}"></i><span class="flex-1">${esc(msg)}</span>`;
+      container.appendChild(el);
+      requestAnimationFrame(() => el.classList.remove('translate-y-2', 'opacity-0'));
+      setTimeout(() => { el.classList.add('opacity-0', 'translate-y-2'); setTimeout(() => el.remove(), 300); }, 3000);
+    }
+
+    function openModal(html, maxW = 'max-w-3xl') {
+      const bd = document.getElementById('custom-modal-backdrop');
+      const box = document.getElementById('custom-modal-box');
+      box.className = `bg-white rounded-2xl shadow-elevated w-full ${maxW} max-h-[92vh] flex flex-col overflow-hidden`;
+      box.innerHTML = html;
+      bd.classList.remove('hidden'); bd.classList.add('flex');
+    }
+
+    function closeModal() {
+      const bd = document.getElementById('custom-modal-backdrop');
+      bd.classList.add('hidden'); bd.classList.remove('flex');
+    }
+
+    function confirmDialog(title, msg, onOk, okLabel = '확인', danger = false) {
+      openModal(`
+        <div class="p-6">
+          <h3 class="text-lg font-bold text-navy-900 mb-2">${esc(title)}</h3>
+          <p class="text-sm text-slate-600 mb-6 leading-relaxed">${esc(msg)}</p>
+          <div class="flex justify-end gap-2.5">
+            <button onclick="closeModal()" class="touch-btn px-4 py-2 rounded-xl border border-slate-200 text-slate-700 text-sm font-medium">취소</button>
+            <button id="dlg-ok-btn" class="touch-btn px-5 py-2 rounded-xl ${danger ? 'bg-rose-600 hover:bg-rose-700' : 'bg-navy-900 hover:bg-navy-800'} text-white text-sm font-semibold">${esc(okLabel)}</button>
+          </div>
+        </div>
+      `, 'max-w-md');
+      document.getElementById('dlg-ok-btn').onclick = () => { closeModal(); onOk(); };
+    }
+
+    function copyToClipboard(text, msg = '클립보드에 복사되었습니다. 카카오톡 등에 붙여넣기 하세요.') {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); showToast(msg); } catch (e) { showToast('복사에 실패했습니다.', 'error'); }
+      document.body.removeChild(ta);
+    }
+
+    function triggerCall(phone) {
+      const clean = (phone || '').replace(/[^0-9+]/g, '');
+      if (!clean) return showToast('등록된 전화번호가 없습니다.', 'error');
+      window.location.href = `tel:${clean}`;
+    }
+
+    function triggerSMS(phone, body = '') {
+      const clean = (phone || '').replace(/[^0-9+]/g, '');
+      if (!clean) return showToast('등록된 연락처가 없습니다.', 'error');
+      const sep = /iPad|iPhone|iPod/.test(navigator.userAgent) ? '&' : '?';
+      window.location.href = `sms:${clean}${body ? sep + 'body=' + encodeURIComponent(body) : ''}`;
+    }
+
+    async function triggerShare(title, text) {
+      if (navigator.share) {
+        try { await navigator.share({ title, text }); return; } catch (e) { if (e.name === 'AbortError') return; }
+      }
+      copyToClipboard(text, '안내 문구가 복사되었습니다. 카카오톡에 붙여넣기 하세요!');
+    }
+
+    /* =========================================================================
+       5. NAVIGATION & BRANDING
+       ========================================================================= */
+    function toggleSidebar(show) {
+      const sb = document.getElementById('sidebar');
+      const bd = document.getElementById('sidebar-backdrop');
+      if (show) { sb.classList.remove('-translate-x-full'); bd.classList.remove('hidden'); }
+      else { sb.classList.add('-translate-x-full'); bd.classList.add('hidden'); }
+    }
+
+    async function refreshBranding() {
+      const s = state.settings;
+      document.getElementById('sidebar-office-name').textContent = s.shortName || s.officeName;
+      document.getElementById('sidebar-phone-1').textContent = `대표: ${s.phoneOffice}`;
+      document.getElementById('sidebar-phone-2').textContent = `모바일: ${s.phoneMobile1}`;
+      const wrap = document.getElementById('sidebar-logo-wrap');
+      if (s.customLogoId) {
+        const m = await getMediaFromIDB(s.customLogoId);
+        if (m && m.dataUrl) { mediaCache[s.customLogoId] = m.dataUrl; wrap.innerHTML = `<img src="${m.dataUrl}" class="w-full h-full object-cover" />`; return; }
+      }
+      wrap.innerHTML = getDefaultLogoSVG(42);
+    }
+
+    function updateSidebarBadges() {
+      const activeCnt = state.cases.filter(c => c.reviewStatus !== '승인·인용 완료' && !c.completedDate).length;
+      const acCnt = state.cases.filter(c => c.afterCare && c.afterCare.nextContactDate && calcDDay(c.afterCare.nextContactDate).days <= 14).length;
+      const b1 = document.getElementById('nav-badge-cases');
+      const b2 = document.getElementById('nav-badge-aftercare');
+      if (b1) b1.textContent = activeCnt;
+      if (b2) b2.textContent = acCnt;
+    }
+
+    function navigate(route, caseId = null, tab = 'intake') {
+      currentRoute = route;
+      if (caseId) { activeCaseId = caseId; activeCaseTab = tab; }
+      toggleSidebar(false);
+
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        const active = btn.dataset.nav === (route === 'workspace' ? 'cases' : route);
+        btn.className = `nav-item w-full touch-btn flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-medium transition-all ${
+          active ? 'bg-gold-500 text-navy-950 font-bold shadow-sm' : 'text-slate-300 hover:bg-white/10 hover:text-white'
+        }`;
+      });
+
+      const titles = {
+        dashboard: ['대시보드', `${state.settings.officeName} 통합 업무 현황`],
+        cases: ['사건·위임 통합관리', '업무분류·결론별 사건 관리 및 통합 워크스페이스'],
+        workspace: ['통합 사건 워크스페이스', '접수·중간관리·체크리스트·현장점검·정산·자동톡·공식보고서 원스톱 관리'],
+        clients: ['고객 CRM & 사후관리', '의뢰인별 사건 이력, 추가 상담 및 사후관리 일정'],
+        registry: ['행정사 업무처리부 (법정 비치 장부)', '행정사법 제21조 비치 장부 · 보존기간 3년 · A4 공식 출력'],
+        finance: ['수입·지출 장부', '사건 보수·실비 자동 연동 및 사무소 순수익 관리'],
+        vault: ['서식·자료 보관함', '행정사 업무 수행용 표준 서식 및 참고 파일 안전 보관'],
+        settings: ['사무소 설정 & 백업', '사무소 중요사항 관리 및 JSON 전체 백업/복원']
+      };
+      const [t, sub] = titles[route] || ['같이행정사', ''];
+      document.getElementById('page-title').textContent = t;
+      document.getElementById('page-subtitle').textContent = sub;
+
+      renderCurrentView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openWorkspace(caseId, tab = 'intake') {
+      navigate('workspace', caseId, tab);
+    }
+
+    function renderCurrentView() {
+      const main = document.getElementById('main-view');
+      if (currentRoute === 'dashboard') renderDashboard(main);
+      else if (currentRoute === 'cases') renderCasesList(main);
+      else if (currentRoute === 'workspace') renderWorkspace(main);
+      else if (currentRoute === 'clients') renderClientsView(main);
+      else if (currentRoute === 'registry') renderRegistryView(main);
+      else if (currentRoute === 'finance') renderFinanceView(main);
+      else if (currentRoute === 'vault') renderVaultView(main);
+      else if (currentRoute === 'settings') renderSettingsView(main);
+    }
+
+    /* =========================================================================
+       6. VIEW 1: DASHBOARD
+       ========================================================================= */
+    function renderDashboard(container) {
+      const activeCases = state.cases.filter(c => !c.completedDate && c.reviewStatus !== '승인·인용 완료');
+      const urgentCases = activeCases.filter(c => c.dueDate && calcDDay(c.dueDate).days <= 7);
+      const afterCareList = state.cases.filter(c => c.afterCare && c.afterCare.nextContactDate).sort((a, b) => calcDDay(a.afterCare.nextContactDate).days - calcDDay(b.afterCare.nextContactDate).days);
+
+      const thisMonth = new Date().toISOString().slice(0, 7);
+      const mLedger = state.ledger.filter(l => (l.date || '').startsWith(thisMonth));
+      const mInc = mLedger.filter(l => l.type === '수입').reduce((s, l) => s + Number(l.amount), 0);
+      const mExp = mLedger.filter(l => l.type === '지출').reduce((s, l) => s + Number(l.amount), 0);
+
+      container.innerHTML = `
+        <div class="space-y-6">
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div onclick="navigate('cases')" class="cursor-pointer bg-white rounded-2xl p-5 shadow-card border border-slate-100 hover:border-gold-400 transition">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold text-slate-500">진행 중 위임사건</span>
+                <span class="w-9 h-9 rounded-xl bg-navy-50 text-navy-900 flex items-center justify-center"><i class="fa-solid fa-briefcase"></i></span>
+              </div>
+              <div class="text-2xl sm:text-3xl font-extrabold text-navy-900">${activeCases.length}<span class="text-sm font-medium text-slate-400 ml-1">건</span></div>
+              <div class="text-xs text-slate-500 mt-1">전체 누적 ${state.cases.length}건</div>
+            </div>
+            <div onclick="navigate('cases')" class="cursor-pointer bg-white rounded-2xl p-5 shadow-card border border-slate-100 hover:border-rose-300 transition">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold text-slate-500">예정일 임박 (7일 내)</span>
+                <span class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center"><i class="fa-solid fa-bell"></i></span>
+              </div>
+              <div class="text-2xl sm:text-3xl font-extrabold ${urgentCases.length ? 'text-rose-600' : 'text-navy-900'}">${urgentCases.length}<span class="text-sm font-medium text-slate-400 ml-1">건</span></div>
+              <div class="text-xs text-slate-500 mt-1">보완·처리기한 집중 관리</div>
+            </div>
+            <div onclick="navigate('finance')" class="cursor-pointer bg-white rounded-2xl p-5 shadow-card border border-slate-100 hover:border-gold-400 transition">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold text-slate-500">이번 달 순수익</span>
+                <span class="w-9 h-9 rounded-xl bg-gold-50 text-gold-600 flex items-center justify-center"><i class="fa-solid fa-won-sign"></i></span>
+              </div>
+              <div class="text-xl sm:text-2xl font-extrabold text-navy-900 truncate">${fmtWon(mInc - mExp)}</div>
+              <div class="text-xs text-emerald-600 mt-1">수입 ${fmtWon(mInc)}</div>
+            </div>
+            <div onclick="navigate('clients')" class="cursor-pointer bg-white rounded-2xl p-5 shadow-card border border-slate-100 hover:border-emerald-300 transition">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold text-slate-500">후속 연락 예정</span>
+                <span class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-phone-volume"></i></span>
+              </div>
+              <div class="text-2xl sm:text-3xl font-extrabold text-navy-900">${afterCareList.length}<span class="text-sm font-medium text-slate-400 ml-1">건</span></div>
+              <div class="text-xs text-slate-500 mt-1">사후관리 및 안부 일정</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-2 bg-white rounded-2xl p-5 shadow-card border border-slate-100">
+              <div class="flex items-center justify-between mb-4">
+                <h2 class="text-sm font-bold text-navy-900"><i class="fa-solid fa-list-check text-gold-500 mr-2"></i>진행 사건 및 중간관리 현황</h2>
+                <button onclick="openNewCaseModal()" class="text-xs font-bold text-gold-600 hover:underline">+ 신규 상담·사건 접수</button>
+              </div>
+              <div class="space-y-3">
+                ${state.cases.map(c => {
+                  const cli = getClient(c.clientId);
+                  const dd = calcDDay(c.dueDate);
+                  const doneCnt = (c.steps || []).filter(s => s.done).length;
+                  const pct = Math.round((doneCnt / Math.max(1, (c.steps || []).length)) * 100);
+                  const missingDocs = (c.docChecklist || []).filter(d => d.status === '미비').length;
+                  return `
+                    <div class="p-4 rounded-xl border border-slate-100 hover:border-gold-400 bg-ivory/60 transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div class="min-w-0 flex-1 cursor-pointer" onclick="openWorkspace('${c.id}', 'middle')">
+                        <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                          <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-navy-900 text-gold-400">${esc(c.category)}</span>
+                          <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-blue-50 text-blue-700">${esc(c.reviewStatus)}</span>
+                          <span class="text-[11px] px-2 py-0.5 rounded ${dd.badge}">${dd.text}</span>
+                          ${missingDocs > 0 ? `<span class="text-[11px] px-2 py-0.5 rounded bg-rose-50 text-rose-600 font-bold">미비서류 ${missingDocs}</span>` : ''}
+                        </div>
+                        <div class="font-bold text-navy-900 text-sm sm:text-base truncate">${esc(c.title)}</div>
+                        <div class="text-xs text-slate-500 mt-1 flex items-center gap-3">
+                          <span><i class="fa-regular fa-user mr-1"></i>${esc(cli.name)}</span>
+                          <span>8단계 진행률 ${pct}%</span>
+                        </div>
+                      </div>
+                      <div class="flex items-center gap-1.5 shrink-0">
+                        <button onclick="triggerCall('${esc(cli.phone)}')" class="touch-btn w-10 h-10 rounded-xl bg-white border border-slate-200 text-navy-900 hover:bg-navy-50 flex items-center justify-center"><i class="fa-solid fa-phone text-xs"></i></button>
+                        <button onclick="openWorkspace('${c.id}', 'messages')" class="touch-btn px-3 py-2 rounded-xl bg-gold-50 text-gold-600 text-xs font-bold hover:bg-gold-100">안내톡</button>
+                        <button onclick="openWorkspace('${c.id}', 'middle')" class="touch-btn px-3.5 py-2 rounded-xl bg-navy-900 text-white text-xs font-bold hover:bg-navy-800">중간관리</button>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <div class="space-y-5">
+              <div class="bg-navy-900 text-white rounded-2xl p-5 shadow-card">
+                <h2 class="text-sm font-bold text-gold-400 mb-3"><i class="fa-solid fa-clock-rotate-left mr-2"></i>사후관리 · 후속 연락 알림</h2>
+                <div class="space-y-2.5">
+                  ${afterCareList.length === 0 ? `<p class="text-xs text-slate-400">예정된 후속 연락이 없습니다.</p>` : afterCareList.slice(0, 4).map(c => {
+                    const cli = getClient(c.clientId);
+                    const dd = calcDDay(c.afterCare.nextContactDate);
+                    return `
+                      <div class="p-3 rounded-xl bg-navy-800/80 border border-white/10 flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                          <div class="text-xs font-bold text-white truncate">${esc(cli.name)} <span class="text-gold-400 font-normal">(${dd.text})</span></div>
+                          <div class="text-[11px] text-slate-300 truncate">${esc(c.afterCare.pendingIssue || c.afterCare.clientNotice || c.title)}</div>
+                        </div>
+                        <button onclick="openWorkspace('${c.id}', 'messages')" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-gold-500 text-navy-950 text-xs font-bold">연락</button>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+
+              <div class="bg-white rounded-2xl p-5 shadow-card border border-slate-100">
+                <h2 class="text-sm font-bold text-navy-900 mb-3"><i class="fa-solid fa-layer-group text-gold-500 mr-2"></i>업무 분류별 현황</h2>
+                <div class="space-y-2.5">
+                  ${Object.keys(WORK_CATEGORIES).map(k => {
+                    const cnt = state.cases.filter(c => c.category === k).length;
+                    return `
+                      <div class="flex items-center justify-between text-xs">
+                        <span class="font-medium text-slate-700">${k}</span>
+                        <span class="font-bold text-navy-900 bg-navy-50 px-2.5 py-0.5 rounded-full">${cnt}건</span>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       7. VIEW 2: CASES LIST & NEW INTAKE MODAL (양식06 Page 1 완벽 반영)
+       ========================================================================= */
+    let filterCat = 'ALL', filterConc = 'ALL', searchQ = '';
+
+    function renderCasesList(container) {
+      const list = state.cases.filter(c => {
+        const cli = getClient(c.clientId);
+        const mCat = filterCat === 'ALL' || c.category === filterCat;
+        const mConc = filterConc === 'ALL' || c.conclusion === filterConc;
+        const q = searchQ.trim().toLowerCase();
+        const mQ = !q || c.title.toLowerCase().includes(q) || cli.name.toLowerCase().includes(q) || (c.manageNo || '').toLowerCase().includes(q) || (c.agency || '').toLowerCase().includes(q);
+        return mCat && mConc && mQ;
+      });
+
+      container.innerHTML = `
+        <div class="space-y-5">
+          <div class="bg-white rounded-2xl p-4 shadow-card border border-slate-100 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+            <div class="flex flex-wrap gap-2 flex-1">
+              <div class="relative flex-1 min-w-[200px]">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                <input type="text" value="${esc(searchQ)}" oninput="searchQ=this.value; renderCasesList(document.getElementById('main-view'))" placeholder="위임업무명, 의뢰인, 관리번호, 관할관청 검색..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-navy-900 outline-none" />
+              </div>
+              <select onchange="filterCat=this.value; renderCasesList(document.getElementById('main-view'))" class="px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
+                <option value="ALL">전체 업무분류</option>
+                ${Object.keys(WORK_CATEGORIES).map(k => `<option value="${k}" ${filterCat === k ? 'selected' : ''}>${k}</option>`).join('')}
+              </select>
+              <select onchange="filterConc=this.value; renderCasesList(document.getElementById('main-view'))" class="px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
+                <option value="ALL">전체 결론</option>
+                ${CONCLUSIONS.map(k => `<option value="${k}" ${filterConc === k ? 'selected' : ''}>${k}</option>`).join('')}
+              </select>
+            </div>
+            <button onclick="openNewCaseModal()" class="touch-btn px-4 py-2.5 rounded-xl bg-navy-900 text-white text-sm font-bold hover:bg-navy-800 flex items-center justify-center gap-2">
+              <i class="fa-solid fa-plus text-gold-400"></i> 신규 상담·사건 접수
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            ${list.map(c => {
+              const cli = getClient(c.clientId);
+              const fin = calcCaseFinance(c);
+              const dd = calcDDay(c.dueDate);
+              const doneCnt = (c.steps || []).filter(s => s.done).length;
+              const pct = Math.round((doneCnt / Math.max(1, (c.steps || []).length)) * 100);
+              return `
+                <div class="bg-white rounded-2xl p-5 shadow-card border border-slate-100 hover:border-gold-400 transition flex flex-col justify-between">
+                  <div class="cursor-pointer" onclick="openWorkspace('${c.id}', 'intake')">
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                      <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-lg bg-navy-900 text-gold-400">${esc(c.category)}</span>
+                      <span class="text-[11px] px-2 py-0.5 rounded ${dd.badge}">${dd.text}</span>
+                    </div>
+                    <div class="text-xs text-slate-400 font-medium">${esc(c.manageNo)} · ${esc(c.conclusion)} · ${esc(c.reviewStatus)}</div>
+                    <h3 class="font-bold text-navy-900 text-base mt-1 mb-2 line-clamp-2">${esc(c.title)}</h3>
+                    <div class="text-xs text-slate-600 space-y-1 mb-3">
+                      <div><i class="fa-regular fa-user w-4 text-slate-400"></i> ${esc(cli.name)} (${esc(cli.phone)})</div>
+                      <div><i class="fa-solid fa-landmark w-4 text-slate-400"></i> ${esc(c.agency || '관할관청 미입력')}</div>
+                    </div>
+                    <div class="mb-3">
+                      <div class="flex justify-between text-[11px] text-slate-500 mb-1"><span>8단계 업무진행률</span><span class="font-bold text-navy-900">${pct}%</span></div>
+                      <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-gold-500 rounded-full" style="width:${pct}%"></div></div>
+                    </div>
+                  </div>
+                  <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                    <div class="text-xs"><span class="text-slate-400">미수금: </span><strong class="${fin.balance > 0 ? 'text-rose-600' : 'text-emerald-600'}">${fmtWon(fin.balance)}</strong></div>
+                    <div class="flex items-center gap-1.5">
+                      <button onclick="openWorkspace('${c.id}', 'middle')" class="px-2.5 py-1.5 rounded-lg bg-gold-50 text-gold-600 text-xs font-bold">중간관리</button>
+                      <button onclick="openWorkspace('${c.id}', 'reports')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-navy-900 text-xs font-bold">A4출력</button>
+                      <button onclick="openWorkspace('${c.id}', 'intake')" class="px-3 py-1.5 rounded-lg bg-navy-900 text-white text-xs font-bold">열기</button>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function detectCategoryByKeyword(text) {
+      if (!text) return null;
+      for (const k of Object.keys(WORK_CATEGORIES)) {
+        if (WORK_CATEGORIES[k].keywords.some(kw => text.toLowerCase().includes(kw.toLowerCase()))) return k;
+      }
+      return null;
+    }
+
+    function openNewCaseModal(preClientId = '') {
+      const yr = new Date().getFullYear();
+      const nextManageNo = `${yr}-${String(state.cases.length + 1).padStart(3, '0')}`;
+      const nextClientNo = `GC-${yr}-${String(state.clients.length + 1).padStart(3, '0')}`;
+      const nowDT = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+      const today = nowDT.slice(0, 10);
+
+      openModal(`
+        <div class="px-6 py-4 bg-navy-900 text-white flex items-center justify-between">
+          <div>
+            <h3 class="text-base font-bold">신규 행정사 업무 상담 및 위임 접수</h3>
+            <p class="text-xs text-gold-400">양식06 (행정사 업무 상담 및 진행 사항 점검표) 기준 자동 세팅</p>
+          </div>
+          <button onclick="closeModal()" class="text-slate-300 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+        </div>
+        <form id="nc-form" class="p-6 overflow-y-auto space-y-5">
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-bold text-slate-600 mb-1">상담 일시</label>
+              <input type="datetime-local" id="nc-dt" value="${nowDT}" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">관리번호</label>
+              <input type="text" id="nc-manageNo" value="${nextManageNo}" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">위임일</label>
+              <input type="date" id="nc-delDate" value="${today}" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-ivory border border-slate-200 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold text-navy-900">1. 의뢰인 정보 (고객번호: ${nextClientNo})</span>
+              <select id="nc-exist-cli" onchange="document.getElementById('nc-new-cli-box').classList.toggle('hidden', !!this.value)" class="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white">
+                <option value="">+ 신규 의뢰인 직접 입력</option>
+                ${state.clients.map(cl => `<option value="${cl.id}" ${preClientId === cl.id ? 'selected' : ''}>기존: ${esc(cl.name)} (${esc(cl.phone)})</option>`).join('')}
+              </select>
+            </div>
+            <div id="nc-new-cli-box" class="${preClientId ? 'hidden' : ''} grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input type="text" id="nc-cli-name" placeholder="의뢰인 성명 (법인명) *" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white" />
+              <input type="tel" id="nc-cli-phone" placeholder="연락처 (010-0000-0000) *" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white" />
+              <input type="text" id="nc-cli-addr" placeholder="주소" class="sm:col-span-2 px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white" />
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <label class="block text-xs font-bold text-navy-900">2. 위임 업무명 및 업무 분류 (키워드 자동 인식)</label>
+            <input type="text" id="nc-title" required oninput="onNewTitleInput(this.value)" placeholder="예: 일반음식점 영업정지 구제, 폐기물 공장등록, E-7 비자, 국가유공자 등 *" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-navy-900 outline-none" />
+            <div id="nc-kw-hint" class="text-xs text-gold-600 font-semibold hidden"></div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              ${Object.keys(WORK_CATEGORIES).map((k, i) => `
+                <label class="flex items-start gap-2 p-2.5 rounded-xl border border-slate-200 hover:border-gold-500 cursor-pointer text-xs bg-white">
+                  <input type="radio" name="nc-cat" value="${k}" ${i === 0 ? 'checked' : ''} class="mt-0.5 accent-navy-900" onchange="applyCatDefaults(this.value)" />
+                  <span class="leading-snug text-slate-700">${esc(WORK_CATEGORIES[k].label)}</span>
+                </label>
+              `).join('')}
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <input type="text" id="nc-agency" placeholder="관할 관청 (예: 사천시청 ○○과)" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+              <input type="text" id="nc-receiptNo" placeholder="접수번호 (선택)" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+              <input type="date" id="nc-dueDate" title="처리 예정일" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">상담 내용 (사실 관계 - 처분 경위/신청 목적)</label>
+              <textarea id="nc-facts" rows="3" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">검토 의견 (행정사 판단 - 법령/쟁점 도출)</label>
+              <textarea id="nc-opinion" rows="3" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm"></textarea>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-gold-50 border border-gold-400/30 space-y-3">
+            <div class="text-xs font-bold text-navy-900">3. 비용 안내 및 상담 결론</div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div><label class="block text-[11px] text-slate-500 mb-1">착수금 (원)</label><input type="number" id="nc-retainer" value="1000000" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white font-semibold" /></div>
+              <div><label class="block text-[11px] text-slate-500 mb-1">성공보수 (원)</label><input type="number" id="nc-success" value="1000000" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white font-semibold" /></div>
+              <div><label class="block text-[11px] text-slate-500 mb-1">예상 기타 실비 (원)</label><input type="number" id="nc-otherExp" value="50000" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white" /></div>
+            </div>
+            <div class="flex flex-wrap gap-3 pt-1">
+              ${CONCLUSIONS.map((c, i) => `
+                <label class="flex items-center gap-1.5 text-xs font-semibold text-navy-900 cursor-pointer">
+                  <input type="radio" name="nc-conc" value="${c}" ${i === 0 ? 'checked' : ''} class="accent-navy-900" /> ${c}
+                </label>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="flex justify-end gap-2.5">
+            <button type="button" onclick="closeModal()" class="touch-btn px-4 py-2.5 rounded-xl border border-slate-200 text-slate-700 text-sm">취소</button>
+            <button type="submit" class="touch-btn px-6 py-2.5 rounded-xl bg-navy-900 text-white text-sm font-bold hover:bg-navy-800">접수 및 워크스페이스 열기</button>
+          </div>
+        </form>
+      `, 'max-w-3xl');
+
+      document.getElementById('nc-form').onsubmit = (e) => {
+        e.preventDefault();
+        let clientId = document.getElementById('nc-exist-cli').value;
+        if (!clientId) {
+          const name = document.getElementById('nc-cli-name').value.trim();
+          if (!name) return showToast('의뢰인 성명(법인명)을 입력해주세요.', 'error');
+          const newCli = {
+            id: uid('cli'),
+            clientNo: nextClientNo,
+            name,
+            phone: document.getElementById('nc-cli-phone').value.trim(),
+            address: document.getElementById('nc-cli-addr').value.trim(),
+            memo: ''
+          };
+          state.clients.unshift(newCli);
+          clientId = newCli.id;
+        }
+        const cat = document.querySelector('input[name="nc-cat"]:checked').value;
+        const conc = document.querySelector('input[name="nc-conc"]:checked').value;
+        const retainer = Number(document.getElementById('nc-retainer').value) || 0;
+        const successFee = Number(document.getElementById('nc-success').value) || 0;
+        const otherExp = Number(document.getElementById('nc-otherExp').value) || 0;
+        let dueDate = document.getElementById('nc-dueDate').value;
+        if (!dueDate) {
+          const d = new Date(); d.setDate(d.getDate() + (WORK_CATEGORIES[cat].defaultDays || 21));
+          dueDate = d.toISOString().split('T')[0];
+        }
+
+        const newCase = {
+          id: uid('case'),
+          manageNo: document.getElementById('nc-manageNo').value.trim() || nextManageNo,
+          clientId,
+          consultDateTime: document.getElementById('nc-dt').value,
+          delegationDate: document.getElementById('nc-delDate').value,
+          title: document.getElementById('nc-title').value.trim(),
+          category: cat,
+          agency: document.getElementById('nc-agency').value.trim(),
+          receiptNo: document.getElementById('nc-receiptNo').value.trim(),
+          dueDate,
+          completedDate: '',
+          facts: document.getElementById('nc-facts').value.trim(),
+          opinion: document.getElementById('nc-opinion').value.trim(),
+          conclusion: conc,
+          steps: createDefault8Steps(),
+          reviewStatus: '접수 완료',
+          reviewStatusEtc: '',
+          reviewSummary: '',
+          deliveredDocs: [],
+          deliveredDocsEtc: '',
+          postCompliance: '',
+          docChecklist: createDefaultDocChecklist(),
+          processChecklist: createDefaultProcessChecklist(),
+          afterCare: { clientNotice: '', pendingIssue: '', nextContactDate: '', endDate: '', retentionUntil: '' },
+          extraLogs: [{ id: uid('el'), date: new Date().toISOString().slice(0, 16).replace('T', ' '), channel: '방문', content: '최초 상담 및 사건 접수 완료', note: conc }],
+          fieldLogs: [],
+          fees: {
+            agreedTotal: retainer + successFee,
+            vatMode: '별도',
+            retainer,
+            successFee,
+            successCond: '',
+            paidAmount: 0,
+            expenses: otherExp > 0 ? [{ id: uid('ex'), name: '예상 기타 실비', amount: otherExp, note: '접수 시 안내' }] : [],
+            receiptType: '미발행',
+            memo: ''
+          }
+        };
+        state.cases.unshift(newCase);
+        saveState();
+        closeModal();
+        showToast('사건이 접수되었으며 8단계 점검표와 서류 체크리스트가 자동 생성되었습니다.');
+        openWorkspace(newCase.id, 'intake');
+      };
+    }
+
+    function onNewTitleInput(val) {
+      const detected = detectCategoryByKeyword(val);
+      const hint = document.getElementById('nc-kw-hint');
+      if (detected) {
+        const radio = document.querySelector(`input[name="nc-cat"][value="${detected}"]`);
+        if (radio) radio.checked = true;
+        applyCatDefaults(detected);
+        hint.textContent = `✨ 키워드 분석: [${detected}] 업무로 자동 분류 및 표준 보수가 세팅되었습니다.`;
+        hint.classList.remove('hidden');
+      } else {
+        hint.classList.add('hidden');
+      }
+    }
+
+    function applyCatDefaults(cat) {
+      const def = WORK_CATEGORIES[cat]?.defaultFee;
+      if (!def) return;
+      document.getElementById('nc-retainer').value = def.retainer;
+      document.getElementById('nc-success').value = def.success;
+      document.getElementById('nc-otherExp').value = def.otherExpense;
+    }
+
+    /* =========================================================================
+       8. UNIFIED CASE WORKSPACE (7 TABS)
+       ========================================================================= */
+    function renderWorkspace(container) {
+      const c = state.cases.find(x => x.id === activeCaseId);
+      if (!c) return navigate('cases');
+      const cli = getClient(c.clientId);
+      const dd = calcDDay(c.dueDate);
+
+      const tabs = [
+        { id: 'intake', icon: 'fa-clipboard-list', label: '1. 접수·상담 차트' },
+        { id: 'middle', icon: 'fa-list-check', label: '2. 중간관리·체크리스트' },
+        { id: 'logs', icon: 'fa-comments', label: '3. 추가상담·대화' },
+        { id: 'field', icon: 'fa-camera', label: '4. 현장점검(사진/영상)' },
+        { id: 'fees', icon: 'fa-calculator', label: '5. 보수·실비 정산' },
+        { id: 'messages', icon: 'fa-paper-plane', label: '6. 전화·문자·톡' },
+        { id: 'reports', icon: 'fa-print', label: '7. 보고서·계약서 출력' }
+      ];
+
+      container.innerHTML = `
+        <div class="space-y-5">
+          <div class="bg-navy-900 text-white rounded-2xl p-5 shadow-card">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                  <button onclick="navigate('cases')" class="text-xs text-slate-300 hover:text-white"><i class="fa-solid fa-arrow-left mr-1"></i>목록</button>
+                  <span class="text-xs font-bold px-2.5 py-0.5 rounded bg-gold-500 text-navy-950">${esc(c.category)}</span>
+                  <span class="text-xs px-2 py-0.5 rounded bg-white/15 text-white">${esc(c.reviewStatus)}</span>
+                  <span class="text-xs px-2 py-0.5 rounded ${dd.badge}">${dd.text}</span>
+                  <span class="text-xs text-slate-300">관리번호: ${esc(c.manageNo)}</span>
+                </div>
+                <h2 class="text-lg sm:text-xl font-bold leading-snug">${esc(c.title)}</h2>
+                <div class="text-xs text-slate-300 mt-1.5 flex flex-wrap gap-x-4 gap-y-1">
+                  <span><i class="fa-regular fa-user text-gold-400 mr-1"></i>${esc(cli.name)} (${esc(cli.phone)})</span>
+                  <span><i class="fa-solid fa-landmark text-gold-400 mr-1"></i>${esc(c.agency || '관할관청 미입력')}</span>
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-2 shrink-0">
+                <button onclick="triggerCall('${esc(cli.phone)}')" class="touch-btn px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold flex items-center gap-1.5"><i class="fa-solid fa-phone text-gold-400"></i> 전화</button>
+                <button onclick="activeCaseTab='messages'; renderWorkspace(document.getElementById('main-view'))" class="touch-btn px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 text-xs font-bold flex items-center gap-1.5"><i class="fa-solid fa-comment-sms"></i> 미비서류 톡/문자</button>
+                <button onclick="activeCaseTab='reports'; renderWorkspace(document.getElementById('main-view'))" class="touch-btn px-3.5 py-2 rounded-xl bg-white text-navy-900 hover:bg-slate-100 text-xs font-bold flex items-center gap-1.5"><i class="fa-solid fa-print"></i> 공식 A4 출력</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5 overflow-x-auto pb-1">
+            ${tabs.map(t => `
+              <button onclick="activeCaseTab='${t.id}'; renderWorkspace(document.getElementById('main-view'))" class="touch-btn shrink-0 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 transition ${
+                activeCaseTab === t.id ? 'bg-navy-900 text-white shadow-sm' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200/80'
+              }">
+                <i class="fa-solid ${t.icon} ${activeCaseTab === t.id ? 'text-gold-400' : 'text-slate-400'}"></i>
+                <span>${t.label}</span>
+              </button>
+            `).join('')}
+          </div>
+
+          <div id="ws-panel"></div>
+        </div>
+      `;
+
+      const p = document.getElementById('ws-panel');
+      if (activeCaseTab === 'intake') renderTabIntake(p, c, cli);
+      else if (activeCaseTab === 'middle') renderTabMiddle(p, c);
+      else if (activeCaseTab === 'logs') renderTabExtraLogs(p, c);
+      else if (activeCaseTab === 'field') renderTabField(p, c);
+      else if (activeCaseTab === 'fees') renderTabFees(p, c);
+      else if (activeCaseTab === 'messages') renderTabMessages(p, c, cli);
+      else if (activeCaseTab === 'reports') renderTabReports(p, c, cli);
+    }
+
+    function updCase(cid, path, val, rerender = false) {
+      const c = state.cases.find(x => x.id === cid);
+      if (!c) return;
+      const keys = path.split('.');
+      let obj = c;
+      for (let i = 0; i < keys.length - 1; i++) {
+        if (!obj[keys[i]]) obj[keys[i]] = {};
+        obj = obj[keys[i]];
+      }
+      obj[keys[keys.length - 1]] = val;
+      saveState();
+      if (rerender) renderWorkspace(document.getElementById('main-view'));
+    }
+
+    function updClientField(clientId, field, val) {
+      const cli = state.clients.find(x => x.id === clientId);
+      if (!cli) return;
+      cli[field] = val;
+      saveState();
+    }
+
+    /* --- TAB 1: 접수·상담 차트 (양식06 Page 1) --- */
+    function renderTabIntake(panel, c, cli) {
+      panel.innerHTML = `
+        <div class="bg-white rounded-2xl p-6 shadow-card border border-slate-100 space-y-6">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div>
+              <h3 class="font-bold text-navy-900">행정사 업무 상담 및 접수 차트 (양식06 Page 1)</h3>
+              <p class="text-xs text-slate-400">수정 즉시 자동 저장되며 보고서·업무처리부·점검표에 실시간 연동됩니다.</p>
+            </div>
+            <button onclick="deleteCase('${c.id}')" class="text-xs text-rose-500 hover:underline"><i class="fa-regular fa-trash-can mr-1"></i>사건 삭제</button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div><label class="block text-xs font-semibold text-slate-500 mb-1">상담 일시</label><input type="datetime-local" value="${esc(c.consultDateTime)}" onchange="updCase('${c.id}','consultDateTime',this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" /></div>
+            <div><label class="block text-xs font-semibold text-slate-500 mb-1">고객 번호</label><input type="text" value="${esc(cli.clientNo)}" onchange="updClientField('${cli.id}','clientNo',this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" /></div>
+            <div><label class="block text-xs font-semibold text-slate-500 mb-1">관리번호</label><input type="text" value="${esc(c.manageNo)}" onchange="updCase('${c.id}','manageNo',this.value,true)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-semibold" /></div>
+            <div><label class="block text-xs font-semibold text-slate-500 mb-1">위임일</label><input type="date" value="${esc(c.delegationDate)}" onchange="updCase('${c.id}','delegationDate',this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" /></div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-ivory border border-slate-200 grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div><label class="block text-xs font-semibold text-slate-500 mb-1">의뢰인 성명(법인명)</label><input type="text" value="${esc(cli.name)}" onchange="updClientField('${cli.id}','name',this.value); renderWorkspace(document.getElementById('main-view'))" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white font-semibold" /></div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 mb-1">연락처</label>
+              <div class="flex gap-1.5">
+                <input type="tel" value="${esc(cli.phone)}" onchange="updClientField('${cli.id}','phone',this.value)" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white" />
+                <button onclick="triggerCall('${esc(cli.phone)}')" class="px-3 rounded-xl bg-navy-900 text-white text-xs"><i class="fa-solid fa-phone"></i></button>
+                <button onclick="triggerSMS('${esc(cli.phone)}')" class="px-3 rounded-xl bg-emerald-600 text-white text-xs"><i class="fa-solid fa-comment-sms"></i></button>
+              </div>
+            </div>
+            <div><label class="block text-xs font-semibold text-slate-500 mb-1">주소</label><input type="text" value="${esc(cli.address)}" onchange="updClientField('${cli.id}','address',this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white" /></div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="sm:col-span-2 lg:col-span-4"><label class="block text-xs font-semibold text-slate-500 mb-1">위임 업무명</label><input type="text" value="${esc(c.title)}" onchange="updCase('${c.id}','title',this.value,true)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-bold text-navy-900" /></div>
+            <div class="sm:col-span-2"><label class="block text-xs font-semibold text-slate-500 mb-1">관할 관청 (제출 관청)</label><input type="text" value="${esc(c.agency)}" onchange="updCase('${c.id}','agency',this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" /></div>
+            <div><label class="block text-xs font-semibold text-slate-500 mb-1">접수번호</label><input type="text" value="${esc(c.receiptNo)}" onchange="updCase('${c.id}','receiptNo',this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" /></div>
+            <div><label class="block text-xs font-semibold text-slate-500 mb-1">처리 예정일</label><input type="date" value="${esc(c.dueDate)}" onchange="updCase('${c.id}','dueDate',this.value,true)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" /></div>
+            <div><label class="block text-xs font-semibold text-slate-500 mb-1">완료일</label><input type="date" value="${esc(c.completedDate)}" onchange="updCase('${c.id}','completedDate',this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" /></div>
+            <div class="sm:col-span-3">
+              <label class="block text-xs font-semibold text-slate-500 mb-1">업무 분류</label>
+              <select onchange="updCase('${c.id}','category',this.value,true)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+                ${Object.keys(WORK_CATEGORIES).map(k => `<option value="${k}" ${c.category === k ? 'selected' : ''}>${esc(WORK_CATEGORIES[k].label)}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div><label class="block text-xs font-semibold text-slate-500 mb-1">상담 내용 (사실 관계 - 처분의 경위 또는 신청 목적)</label><textarea rows="4" onchange="updCase('${c.id}','facts',this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm leading-relaxed">${esc(c.facts)}</textarea></div>
+            <div><label class="block text-xs font-semibold text-slate-500 mb-1">검토 의견 (행정사 판단 - 관련 법령/지침, 위법·부당성 쟁점)</label><textarea rows="4" onchange="updCase('${c.id}','opinion',this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm leading-relaxed">${esc(c.opinion)}</textarea></div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-gold-50 border border-gold-400/30 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-navy-900">비용 안내 (보수·실비 정산 탭과 자동 연동) & 상담 결론</span>
+              <button onclick="activeCaseTab='fees'; renderWorkspace(document.getElementById('main-view'))" class="text-xs font-bold text-gold-600 hover:underline">상세 정산 열기 →</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div><label class="block text-[11px] text-slate-500 mb-1">착수금 (원)</label><input type="number" value="${c.fees.retainer}" onchange="updCase('${c.id}','fees.retainer',Number(this.value))" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white font-semibold" /></div>
+              <div><label class="block text-[11px] text-slate-500 mb-1">성공보수 (원)</label><input type="number" value="${c.fees.successFee}" onchange="updCase('${c.id}','fees.successFee',Number(this.value))" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white font-semibold" /></div>
+              <div><label class="block text-[11px] text-slate-500 mb-1">결론</label>
+                <select onchange="updCase('${c.id}','conclusion',this.value,true)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white font-semibold">
+                  ${CONCLUSIONS.map(cn => `<option value="${cn}" ${c.conclusion === cn ? 'selected' : ''}>${cn}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function deleteCase(cid) {
+      confirmDialog('사건 삭제', '이 사건의 모든 데이터를 삭제하시겠습니까?', () => {
+        state.cases = state.cases.filter(x => x.id !== cid);
+        saveState(); showToast('사건이 삭제되었습니다.'); navigate('cases');
+      }, '삭제', true);
+    }
+
+    /* --- TAB 2: 중간 관리 영역 (양식06 + 보고서 3·4항 완벽 통합) --- */
+    function renderTabMiddle(panel, c) {
+      const statusBadge = (st) => {
+        if (st === '완' || st === '완료' || st === '확정') return 'bg-emerald-600 text-white';
+        if (st === '미비') return 'bg-rose-600 text-white';
+        if (st === '진행' || st === '진행중' || st === '초안') return 'bg-amber-500 text-white';
+        return 'bg-slate-400 text-white';
+      };
+
+      panel.innerHTML = `
+        <div class="space-y-6">
+          <!-- CARD 1: 8단계 업무진행 점검표 -->
+          <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-card border border-slate-100 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="font-bold text-navy-900">1) 8단계 업무진행 점검표 (양식06 · 보고서 2항 자동반영)</h3>
+                <p class="text-xs text-slate-400">각 단계의 진행 내용과 예정일을 입력하면 중간·최종 보고서의 진행 경과표에 자동 반영됩니다.</p>
+              </div>
+              <button onclick="addStepRow('${c.id}')" class="px-3 py-1.5 rounded-lg bg-navy-50 text-navy-900 text-xs font-bold hover:bg-navy-100">+ 행 추가</button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm border-collapse min-w-[640px]">
+                <thead>
+                  <tr class="bg-ivory text-xs text-slate-600 border-y border-slate-200">
+                    <th class="p-2.5 text-left w-48">진행 단계</th>
+                    <th class="p-2.5 text-left">진행 내용 (세부 처리 내용 및 관청 협의 사항)</th>
+                    <th class="p-2.5 text-center w-36">예정일(일자)</th>
+                    <th class="p-2.5 text-center w-16">확인</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${(c.steps || []).map((st, idx) => `
+                    <tr class="${st.done ? 'bg-emerald-50/30' : ''}">
+                      <td class="p-2"><input type="text" value="${esc(st.step)}" onchange="updStep('${c.id}',${idx},'step',this.value)" class="w-full px-2 py-1.5 rounded-lg border border-transparent hover:border-slate-200 focus:border-navy-900 text-xs font-bold text-navy-900 bg-transparent" /></td>
+                      <td class="p-2"><input type="text" value="${esc(st.content)}" onchange="updStep('${c.id}',${idx},'content',this.value)" placeholder="세부 처리 내용 및 관청 협의 사항 입력..." class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs bg-white" /></td>
+                      <td class="p-2"><input type="date" value="${esc(st.date)}" onchange="updStep('${c.id}',${idx},'date',this.value)" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 text-xs bg-white" /></td>
+                      <td class="p-2 text-center"><input type="checkbox" ${st.done ? 'checked' : ''} onchange="updStep('${c.id}',${idx},'done',this.checked,true)" class="w-5 h-5 accent-emerald-600 cursor-pointer" /></td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- CARD 2: 심사 현황·보완 대응 및 최종 처리 결과 / 교부 서류 관리 -->
+          <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-card border border-slate-100 space-y-4">
+            <h3 class="font-bold text-navy-900">2) 심사 현황·보완 대응 및 교부 서류 관리 (보고서 3·4항 연동)</h3>
+            <div class="space-y-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-500 mb-1.5">현재 처리 상태</label>
+                <div class="flex flex-wrap items-center gap-2">
+                  ${REVIEW_STATUSES.map(rs => `
+                    <button onclick="updCase('${c.id}','reviewStatus','${rs}',true)" class="px-3.5 py-2 rounded-xl text-xs font-bold border transition ${
+                      c.reviewStatus === rs ? 'bg-navy-900 text-gold-400 border-navy-900' : 'bg-ivory text-slate-600 border-slate-200 hover:bg-slate-100'
+                    }">${rs}</button>
+                  `).join('')}
+                  ${c.reviewStatus === '기타' ? `<input type="text" value="${esc(c.reviewStatusEtc)}" onchange="updCase('${c.id}','reviewStatusEtc',this.value)" placeholder="기타 상태 직접 입력" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs" />` : ''}
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-500 mb-1">보완 요구 내용 및 최종 결과 요약</label>
+                <textarea rows="3" onchange="updCase('${c.id}','reviewSummary',this.value)" placeholder="관청 보완 요구 사항, 대응 내용 및 최종 승인/인용 결과 요약..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">${esc(c.reviewSummary)}</textarea>
+              </div>
+              <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-500 mb-1.5">첨부·교부 서류 체크</label>
+                  <div class="flex flex-wrap gap-2">
+                    ${DELIVERED_DOCS_OPTS.map(doc => {
+                      const chk = (c.deliveredDocs || []).includes(doc);
+                      return `<button onclick="toggleDeliveredDoc('${c.id}','${doc}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold border ${chk ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-600 border-slate-200'}">${chk ? '✓ ' : ''}${doc}</button>`;
+                    }).join('')}
+                    <input type="text" value="${esc(c.deliveredDocsEtc)}" onchange="updCase('${c.id}','deliveredDocsEtc',this.value)" placeholder="기타 교부 서류명..." class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs flex-1 min-w-[140px]" />
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-500 mb-1">사후 준수 사항 및 갱신·변경신고 기한</label>
+                  <input type="text" value="${esc(c.postCompliance)}" onchange="updCase('${c.id}','postCompliance',this.value)" placeholder="예: 체류기간 만료 4개월 전 연장, 주소변경 14일 이내 신고..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- CARD 3: 업무 진행 및 서류 준비 체크리스트 (양식06 Page 2) -->
+          <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-card border border-slate-100 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="font-bold text-navy-900">3) 업무 진행 및 서류 준비 체크리스트 (양식06 Page 2)</h3>
+                <p class="text-xs text-slate-400">진행 상태 버튼을 터치하여 [완 / 미비 / 진행 / 해당없음]을 전환합니다. '미비' 서류는 자동 문자/톡에 자동 삽입됩니다.</p>
+              </div>
+              <div class="flex gap-2">
+                <button onclick="activeCaseTab='messages'; renderWorkspace(document.getElementById('main-view'))" class="px-3 py-1.5 rounded-lg bg-gold-50 text-gold-600 text-xs font-bold">미비서류 안내톡</button>
+                <button onclick="addDocChecklistRow('${c.id}')" class="px-3 py-1.5 rounded-lg bg-navy-50 text-navy-900 text-xs font-bold">+ 서류 추가</button>
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm border-collapse min-w-[640px]">
+                <thead>
+                  <tr class="bg-ivory text-xs text-slate-600 border-y border-slate-200">
+                    <th class="p-2.5 text-left w-44">구분</th>
+                    <th class="p-2.5 text-left">구비서류 및 세부 확인 내용</th>
+                    <th class="p-2.5 text-center w-32">발급 주체</th>
+                    <th class="p-2.5 text-center w-28">진행 상태</th>
+                    <th class="p-2.5 w-10"></th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${(c.docChecklist || []).map((d, idx) => `
+                    <tr>
+                      <td class="p-2"><input type="text" value="${esc(d.group)}" onchange="updDocRow('${c.id}',${idx},'group',this.value)" class="w-full px-2 py-1 rounded border border-transparent hover:border-slate-200 text-xs font-bold text-navy-900" /></td>
+                      <td class="p-2"><input type="text" value="${esc(d.item)}" onchange="updDocRow('${c.id}',${idx},'item',this.value)" class="w-full px-2 py-1 rounded border border-transparent hover:border-slate-200 text-xs text-slate-700" /></td>
+                      <td class="p-2"><input type="text" value="${esc(d.issuer)}" onchange="updDocRow('${c.id}',${idx},'issuer',this.value)" class="w-full px-2 py-1 rounded border border-transparent hover:border-slate-200 text-xs text-center text-slate-600" /></td>
+                      <td class="p-2 text-center">
+                        <button onclick="cycleDocStatus('${c.id}',${idx})" class="w-20 py-1.5 rounded-lg text-xs font-bold transition ${statusBadge(d.status)}">${esc(d.status)}</button>
+                      </td>
+                      <td class="p-2 text-center"><button onclick="delDocRow('${c.id}',${idx})" class="text-slate-300 hover:text-rose-500"><i class="fa-solid fa-xmark"></i></button></td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- CARD 4: 실무 프로세스 및 업무종료 체크리스트 (양식06 Page 2 하단) -->
+          <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-card border border-slate-100 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-navy-900">4) 실무 프로세스 및 업무종료 체크리스트</h3>
+              <button onclick="addProcessRow('${c.id}')" class="px-3 py-1.5 rounded-lg bg-navy-50 text-navy-900 text-xs font-bold">+ 단계 추가</button>
+            </div>
+            <div class="space-y-2.5">
+              ${(c.processChecklist || []).map((p, idx) => `
+                <div class="p-3.5 rounded-xl bg-ivory border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div class="flex-1 space-y-1">
+                    <input type="text" value="${esc(p.title)}" onchange="updProcRow('${c.id}',${idx},'title',this.value)" class="w-full font-bold text-sm text-navy-900 bg-transparent outline-none" />
+                    <input type="text" value="${esc(p.detail)}" onchange="updProcRow('${c.id}',${idx},'detail',this.value)" class="w-full text-xs text-slate-500 bg-transparent outline-none" />
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <button onclick="toggleProcStatus('${c.id}',${idx})" class="touch-btn px-4 py-1.5 rounded-xl text-xs font-bold ${statusBadge(p.status)}">${esc(p.status)}</button>
+                    <button onclick="delProcRow('${c.id}',${idx})" class="text-slate-300 hover:text-rose-500 p-1"><i class="fa-solid fa-xmark"></i></button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- CARD 5: 사후 관리 영역 (양식06 Page 1 하단) -->
+          <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-card border border-slate-100 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-bold text-navy-900">5) 사후 관리 영역 (양식06 · 법정 3년 보존 자동계산)</h3>
+              <button onclick="calc3YearRetention('${c.id}')" class="px-3 py-1.5 rounded-lg bg-gold-50 text-gold-600 text-xs font-bold hover:bg-gold-100"><i class="fa-solid fa-calculator mr-1"></i>종료일 기준 3년 보존일 자동계산</button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div><label class="block text-xs font-semibold text-slate-500 mb-1">고객 안내 사항</label><input type="text" value="${esc(c.afterCare?.clientNotice)}" onchange="updCase('${c.id}','afterCare.clientNotice',this.value)" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" /></div>
+              <div><label class="block text-xs font-semibold text-slate-500 mb-1">미결사항</label><input type="text" value="${esc(c.afterCare?.pendingIssue)}" onchange="updCase('${c.id}','afterCare.pendingIssue',this.value)" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" /></div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div><label class="block text-xs font-semibold text-slate-500 mb-1">후속 연락예정일</label><input type="date" value="${esc(c.afterCare?.nextContactDate)}" onchange="updCase('${c.id}','afterCare.nextContactDate',this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" /></div>
+              <div><label class="block text-xs font-semibold text-slate-500 mb-1">사건 종료일</label><input type="date" value="${esc(c.afterCare?.endDate)}" onchange="updCase('${c.id}','afterCare.endDate',this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" /></div>
+              <div><label class="block text-xs font-semibold text-slate-500 mb-1">자료 보관 및 파기 예정일</label><input type="date" value="${esc(c.afterCare?.retentionUntil)}" onchange="updCase('${c.id}','afterCare.retentionUntil',this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" /></div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function updStep(cid, idx, field, val, rerender = false) {
+      const c = state.cases.find(x => x.id === cid);
+      c.steps[idx][field] = val;
+      if (field === 'done' && val && !c.steps[idx].date) c.steps[idx].date = new Date().toISOString().split('T')[0];
+      saveState();
+      if (rerender) renderWorkspace(document.getElementById('main-view'));
+    }
+    function addStepRow(cid) {
+      const c = state.cases.find(x => x.id === cid);
+      c.steps.push({ id: uid('st'), step: `${c.steps.length + 1}. 추가 진행 단계`, content: '', date: '', done: false });
+      saveState(); renderWorkspace(document.getElementById('main-view'));
+    }
+    function toggleDeliveredDoc(cid, doc) {
+      const c = state.cases.find(x => x.id === cid);
+      if (!c.deliveredDocs) c.deliveredDocs = [];
+      const i = c.deliveredDocs.indexOf(doc);
+      if (i >= 0) c.deliveredDocs.splice(i, 1); else c.deliveredDocs.push(doc);
+      saveState(); renderWorkspace(document.getElementById('main-view'));
+    }
+    function updDocRow(cid, idx, field, val) {
+      const c = state.cases.find(x => x.id === cid);
+      c.docChecklist[idx][field] = val;
+      saveState();
+    }
+    function cycleDocStatus(cid, idx) {
+      const order = ['미비', '진행', '완', '해당없음'];
+      const c = state.cases.find(x => x.id === cid);
+      const cur = c.docChecklist[idx].status;
+      c.docChecklist[idx].status = order[(order.indexOf(cur) + 1) % order.length];
+      saveState(); renderWorkspace(document.getElementById('main-view'));
+    }
+    function addDocChecklistRow(cid) {
+      const c = state.cases.find(x => x.id === cid);
+      c.docChecklist.push({ id: uid('dc'), group: '추가 소명 자료', item: '새 구비서류 입력', issuer: '의뢰인', status: '미비' });
+      saveState(); renderWorkspace(document.getElementById('main-view'));
+    }
+    function delDocRow(cid, idx) {
+      const c = state.cases.find(x => x.id === cid);
+      c.docChecklist.splice(idx, 1);
+      saveState(); renderWorkspace(document.getElementById('main-view'));
+    }
+    function updProcRow(cid, idx, field, val) {
+      const c = state.cases.find(x => x.id === cid);
+      c.processChecklist[idx][field] = val;
+      saveState();
+    }
+    function toggleProcStatus(cid, idx) {
+      const c = state.cases.find(x => x.id === cid);
+      const p = c.processChecklist[idx];
+      const opts = p.options || ['완료', '미비'];
+      p.status = opts[(opts.indexOf(p.status) + 1) % opts.length];
+      saveState(); renderWorkspace(document.getElementById('main-view'));
+    }
+    function addProcessRow(cid) {
+      const c = state.cases.find(x => x.id === cid);
+      c.processChecklist.push({ id: uid('pc'), title: `${c.processChecklist.length + 1}. 추가 실무 절차`, detail: '세부 요건 내용 입력', options: ['진행중', '완료'], status: '진행중' });
+      saveState(); renderWorkspace(document.getElementById('main-view'));
+    }
+    function delProcRow(cid, idx) {
+      const c = state.cases.find(x => x.id === cid);
+      c.processChecklist.splice(idx, 1);
+      saveState(); renderWorkspace(document.getElementById('main-view'));
+    }
+    function calc3YearRetention(cid) {
+      const c = state.cases.find(x => x.id === cid);
+      const base = c.afterCare?.endDate || c.completedDate || new Date().toISOString().split('T')[0];
+      const d = new Date(base + 'T00:00:00');
+      d.setFullYear(d.getFullYear() + 3);
+      if (!c.afterCare) c.afterCare = {};
+      c.afterCare.endDate = base;
+      c.afterCare.retentionUntil = d.toISOString().split('T')[0];
+      saveState(); showToast(`법정 3년 보존 기한(${c.afterCare.retentionUntil})이 계산되었습니다.`);
+      renderWorkspace(document.getElementById('main-view'));
+    }
+
+    /* --- TAB 3: 추가 상담·대화 기록 (양식06 Page 2) --- */
+    function renderTabExtraLogs(panel, c) {
+      panel.innerHTML = `
+        <div class="bg-white rounded-2xl p-6 shadow-card border border-slate-100 space-y-5">
+          <h3 class="font-bold text-navy-900">추가 상담 내용 및 사후 조치 기록 (양식06 Page 2)</h3>
+          <div class="p-4 rounded-xl bg-ivory border border-slate-200 grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <select id="el-channel" class="px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-sm">
+              <option value="전화">전화</option><option value="방문">방문</option><option value="카톡">카카오톡</option><option value="문자">문자</option><option value="관청협의">관청협의</option>
+            </select>
+            <input type="text" id="el-content" placeholder="주요 사항 및 상담 내용 입력..." class="sm:col-span-2 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm" />
+            <input type="text" id="el-note" placeholder="비고" class="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm" />
+            <button onclick="addExtraLog('${c.id}')" class="sm:col-span-4 touch-btn py-2.5 rounded-xl bg-navy-900 text-white text-sm font-bold hover:bg-navy-800">기록 추가</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm border-collapse min-w-[540px]">
+              <thead><tr class="bg-ivory text-xs text-slate-600 border-y border-slate-200"><th class="p-3 text-left w-36">기록 일시</th><th class="p-3 text-center w-24">채널</th><th class="p-3 text-left">주요 사항 및 상담 내용</th><th class="p-3 text-left w-36">비고</th><th class="p-3 w-10"></th></tr></thead>
+              <tbody class="divide-y divide-slate-100">
+                ${(c.extraLogs || []).map((l, i) => `
+                  <tr>
+                    <td class="p-3 text-xs text-slate-500">${esc(l.date)}</td>
+                    <td class="p-3 text-center"><span class="text-xs font-bold px-2 py-0.5 rounded bg-navy-50 text-navy-900">${esc(l.channel)}</span></td>
+                    <td class="p-3 text-slate-700">${esc(l.content)}</td>
+                    <td class="p-3 text-xs text-slate-500">${esc(l.note)}</td>
+                    <td class="p-3 text-center"><button onclick="delExtraLog('${c.id}',${i})" class="text-slate-300 hover:text-rose-500"><i class="fa-solid fa-trash-can text-xs"></i></button></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+    function addExtraLog(cid) {
+      const content = document.getElementById('el-content').value.trim();
+      if (!content) return showToast('상담 내용을 입력해주세요.', 'error');
+      const c = state.cases.find(x => x.id === cid);
+      c.extraLogs.unshift({ id: uid('el'), date: new Date().toISOString().slice(0, 16).replace('T', ' '), channel: document.getElementById('el-channel').value, content, note: document.getElementById('el-note').value.trim() });
+      saveState(); renderWorkspace(document.getElementById('main-view'));
+    }
+    function delExtraLog(cid, idx) {
+      state.cases.find(x => x.id === cid).extraLogs.splice(idx, 1);
+      saveState(); renderWorkspace(document.getElementById('main-view'));
+    }
+
+    /* --- TAB 4: 현장점검 (사진·영상) --- */
+    async function renderTabField(panel, c) {
+      for (const fl of (c.fieldLogs || [])) {
+        for (const m of (fl.media || [])) {
+          if (!m.inlineUrl && !mediaCache[m.id]) {
+            const rec = await getMediaFromIDB(m.id);
+            if (rec && rec.dataUrl) mediaCache[m.id] = rec.dataUrl;
+          }
+        }
+      }
+      panel.innerHTML = `
+        <div class="space-y-5">
+          <div class="bg-white rounded-2xl p-6 shadow-card border border-slate-100 space-y-4">
+            <h3 class="font-bold text-navy-900">현장방문 점검 기록 & 사진·동영상 첨부</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input type="text" id="fl-loc" placeholder="현장 장소 (주소)" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+              <input type="text" id="fl-stat" placeholder="점검 상태 요약 (예: 시설 양호, 안내문 부착 확인)" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+              <textarea id="fl-notes" rows="2" placeholder="현장 점검 상세 소견..." class="sm:col-span-2 px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"></textarea>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <label class="touch-btn cursor-pointer px-4 py-2.5 rounded-xl bg-gold-50 border border-gold-400/50 text-navy-900 text-xs font-bold flex items-center gap-2">
+                <i class="fa-solid fa-camera text-gold-600"></i> 사진·동영상 첨부
+                <input type="file" id="fl-files" accept="image/*,video/*" multiple class="hidden" onchange="document.getElementById('fl-cnt').textContent=this.files.length+'개 선택됨'" />
+              </label>
+              <span id="fl-cnt" class="text-xs text-slate-500"></span>
+              <button onclick="addFieldLog('${c.id}')" class="touch-btn px-6 py-2.5 rounded-xl bg-navy-900 text-white text-sm font-bold ml-auto">현장점검 저장</button>
+            </div>
+          </div>
+
+          ${(c.fieldLogs || []).map((fl, flIdx) => `
+            <div class="bg-white rounded-2xl p-5 shadow-card border border-slate-100 space-y-3">
+              <div class="flex items-start justify-between border-b border-slate-100 pb-2.5">
+                <div>
+                  <div class="text-xs font-bold text-gold-600">${esc(fl.date)} · ${esc(fl.status)}</div>
+                  <div class="font-bold text-navy-900 text-sm"><i class="fa-solid fa-location-dot text-rose-500 mr-1.5"></i>${esc(fl.location)}</div>
+                </div>
+                <button onclick="delFieldLog('${c.id}',${flIdx})" class="text-xs text-slate-400 hover:text-rose-500"><i class="fa-solid fa-trash-can"></i> 삭제</button>
+              </div>
+              <p class="text-sm text-slate-700">${esc(fl.notes)}</p>
+              ${(fl.media || []).length > 0 ? `
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                  ${fl.media.map((m, mIdx) => {
+                    const src = m.inlineUrl || mediaCache[m.id] || '';
+                    return `
+                      <div class="rounded-xl border border-slate-200 overflow-hidden bg-ivory">
+                        <div class="h-44 bg-navy-950 flex items-center justify-center overflow-hidden">
+                          ${m.type === 'video' ? `<video src="${src}" controls class="w-full h-full object-contain"></video>` : `<img src="${src}" class="w-full h-full object-cover" />`}
+                        </div>
+                        <div class="p-2.5 space-y-1.5">
+                          <input type="text" value="${esc(m.caption || m.name)}" onchange="updFieldMedia('${c.id}',${flIdx},${mIdx},'caption',this.value)" class="w-full px-2 py-1 rounded border border-slate-200 text-xs bg-white" />
+                          <label class="flex items-center gap-1.5 text-[11px] text-slate-600 cursor-pointer">
+                            <input type="checkbox" ${m.includeInReport !== false ? 'checked' : ''} onchange="updFieldMedia('${c.id}',${flIdx},${mIdx},'includeInReport',this.checked)" class="accent-navy-900" /> 프리미엄 보고서에 첨부
+                          </label>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              ` : ''}
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    async function addFieldLog(cid) {
+      const notes = document.getElementById('fl-notes').value.trim();
+      const files = document.getElementById('fl-files').files;
+      if (!notes && (!files || !files.length)) return showToast('소견을 입력하거나 사진/영상을 첨부해주세요.', 'error');
+      const media = [];
+      for (const f of (files || [])) {
+        const dataUrl = await new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(f); });
+        const id = uid('med');
+        await saveMediaToIDB(id, dataUrl, f.type, f.name);
+        mediaCache[id] = dataUrl;
+        media.push({ id, type: f.type.startsWith('video') ? 'video' : 'image', name: f.name, caption: f.name.replace(/\.[^.]+$/, ''), includeInReport: true });
+      }
+      state.cases.find(x => x.id === cid).fieldLogs.unshift({
+        id: uid('fl'), date: new Date().toISOString().slice(0, 16).replace('T', ' '),
+        location: document.getElementById('fl-loc').value.trim(),
+        status: document.getElementById('fl-stat').value.trim(),
+        notes, media
+      });
+      saveState(); showToast('현장점검 기록이 저장되었습니다.'); renderWorkspace(document.getElementById('main-view'));
+    }
+    function delFieldLog(cid, idx) { state.cases.find(x => x.id === cid).fieldLogs.splice(idx, 1); saveState(); renderWorkspace(document.getElementById('main-view')); }
+    function updFieldMedia(cid, flIdx, mIdx, field, val) { state.cases.find(x => x.id === cid).fieldLogs[flIdx].media[mIdx][field] = val; saveState(); }
+
+    /* --- TAB 5: 보수·실비 정산 (보고서 5항 완벽 일치) --- */
+    function renderTabFees(panel, c) {
+      const f = c.fees;
+      const fin = calcCaseFinance(c);
+      panel.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-2 space-y-5">
+            <div class="bg-white rounded-2xl p-6 shadow-card border border-slate-100 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="font-bold text-navy-900">보수 약정 및 정산 내역 (보고서 5항 연동)</h3>
+                <div class="flex items-center gap-1 bg-ivory p-1 rounded-xl border border-slate-200">
+                  <button onclick="updCase('${c.id}','fees.vatMode','별도',true)" class="px-3 py-1 rounded-lg text-xs font-bold ${f.vatMode === '별도' ? 'bg-navy-900 text-white' : 'text-slate-600'}">부가세 별도 (+10%)</button>
+                  <button onclick="updCase('${c.id}','fees.vatMode','포함',true)" class="px-3 py-1 rounded-lg text-xs font-bold ${f.vatMode === '포함' ? 'bg-navy-900 text-white' : 'text-slate-600'}">부가세 포함</button>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div><label class="block text-xs text-slate-500 mb-1">약정 총 보수액 (원)</label><input type="number" value="${f.agreedTotal}" onchange="updCase('${c.id}','fees.agreedTotal',Number(this.value),true)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-bold text-navy-900" /></div>
+                <div><label class="block text-xs text-slate-500 mb-1">기납부액 (착수금 포함 수납액)</label><input type="number" value="${f.paidAmount}" onchange="updCase('${c.id}','fees.paidAmount',Number(this.value),true)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-bold text-emerald-700" /></div>
+                <div><label class="block text-xs text-slate-500 mb-1">약정 착수금 (원)</label><input type="number" value="${f.retainer}" onchange="updCase('${c.id}','fees.retainer',Number(this.value),true)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>
+                <div><label class="block text-xs text-slate-500 mb-1">잔금 / 성공보수 (원)</label><input type="number" value="${f.successFee}" onchange="updCase('${c.id}','fees.successFee',Number(this.value),true)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>
+                <div class="sm:col-span-2">
+                  <label class="block text-xs text-slate-500 mb-1.5">증빙 발행 여부</label>
+                  <div class="flex flex-wrap gap-2">
+                    ${RECEIPT_TYPES.map(rt => `<button onclick="updCase('${c.id}','fees.receiptType','${rt}',true)" class="px-3.5 py-1.5 rounded-xl text-xs font-bold border ${f.receiptType === rt ? 'bg-navy-900 text-gold-400 border-navy-900' : 'bg-white text-slate-600 border-slate-200'}">${rt}</button>`).join('')}
+                  </div>
+                </div>
+                <div class="sm:col-span-2"><label class="block text-xs text-slate-500 mb-1">정산 비고</label><input type="text" value="${esc(f.memo)}" onchange="updCase('${c.id}','fees.memo',this.value)" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" /></div>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-6 shadow-card border border-slate-100 space-y-4">
+              <h3 class="font-bold text-navy-900">관청 실비 정산 (인지·증지·공증·출장비 등)</h3>
+              <div class="flex flex-wrap gap-1.5">
+                ${EXPENSE_PRESETS.map(p => `<button onclick="document.getElementById('ex-name').value='${p}'" class="px-2.5 py-1 rounded-lg bg-ivory border border-slate-200 text-xs text-slate-600 hover:border-gold-500">+ ${p}</button>`).join('')}
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                <input type="text" id="ex-name" placeholder="실비 항목" class="px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+                <input type="number" id="ex-amt" placeholder="금액 (원)" class="px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+                <input type="text" id="ex-note" placeholder="비고" class="px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+                <button onclick="addCaseExp('${c.id}')" class="touch-btn rounded-xl bg-navy-900 text-white text-xs font-bold">실비 추가</button>
+              </div>
+              <div class="space-y-2">
+                ${(f.expenses || []).map((ex, i) => `
+                  <div class="flex items-center justify-between p-3 rounded-xl bg-ivory border border-slate-200 text-sm">
+                    <div><strong class="text-navy-900">${esc(ex.name)}</strong> <span class="text-xs text-slate-400 ml-2">${esc(ex.note)}</span></div>
+                    <div class="flex items-center gap-3"><strong>${fmtWon(ex.amount)}</strong><button onclick="delCaseExp('${c.id}',${i})" class="text-slate-400 hover:text-rose-500"><i class="fa-solid fa-xmark"></i></button></div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-navy-900 text-white rounded-2xl p-6 shadow-card space-y-4 h-fit">
+            <h3 class="text-sm font-bold text-gold-400 border-b border-white/10 pb-3">최종 정산 요약</h3>
+            <div class="space-y-2.5 text-sm">
+              <div class="flex justify-between"><span class="text-slate-300">약정 총 보수액</span><span>${fmtWon(fin.agreed)}</span></div>
+              <div class="flex justify-between"><span class="text-slate-300">부가가치세 (${f.vatMode})</span><span>${fmtWon(fin.vat)}</span></div>
+              <div class="flex justify-between"><span class="text-slate-300">관청 실비 합계</span><span>${fmtWon(fin.totalExpenses)}</span></div>
+              <div class="border-t border-white/15 pt-2.5 flex justify-between font-bold text-base"><span class="text-gold-400">총 합계</span><span>${fmtWon(fin.grandTotal)}</span></div>
+              <div class="flex justify-between"><span class="text-slate-300">기납부액</span><span class="text-emerald-400">-${fmtWon(fin.paid)}</span></div>
+              <div class="border-t border-white/15 pt-2.5 flex justify-between font-extrabold text-lg"><span>최종 정산(납부)액</span><span class="${fin.balance > 0 ? 'text-rose-400' : 'text-emerald-400'}">${fmtWon(fin.balance)}</span></div>
+            </div>
+            <button onclick="syncFeesToLedger('${c.id}')" class="touch-btn w-full py-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 font-extrabold text-sm"><i class="fa-solid fa-arrows-rotate mr-1.5"></i>수입·지출 장부 반영</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function addCaseExp(cid) {
+      const name = document.getElementById('ex-name').value.trim();
+      const amt = Number(document.getElementById('ex-amt').value);
+      if (!name || !amt) return showToast('실비 항목과 금액을 입력해주세요.', 'error');
+      state.cases.find(x => x.id === cid).fees.expenses.push({ id: uid('ex'), name, amount: amt, note: document.getElementById('ex-note').value.trim() });
+      saveState(); renderWorkspace(document.getElementById('main-view'));
+    }
+    function delCaseExp(cid, idx) { state.cases.find(x => x.id === cid).fees.expenses.splice(idx, 1); saveState(); renderWorkspace(document.getElementById('main-view')); }
+    function syncFeesToLedger(cid) {
+      const c = state.cases.find(x => x.id === cid);
+      const cli = getClient(c.clientId);
+      const fin = calcCaseFinance(c);
+      const today = new Date().toISOString().split('T')[0];
+      state.ledger = state.ledger.filter(l => l.syncTag !== `sync_${cid}`);
+      if (fin.paid > 0) state.ledger.unshift({ id: uid('led'), date: today, type: '수입', category: '수임료·정산', amount: fin.paid, caseId: cid, memo: `[자동연동] ${cli.name} - ${c.title}`, syncTag: `sync_${cid}` });
+      if (fin.totalExpenses > 0) state.ledger.unshift({ id: uid('led'), date: today, type: '지출', category: '관청 실비', amount: fin.totalExpenses, caseId: cid, memo: `[자동연동] ${cli.name} 실비 합계`, syncTag: `sync_${cid}` });
+      saveState(); showToast('수납액과 실비가 수입·지출 장부에 자동 반영되었습니다.');
+    }
+
+    /* --- TAB 6: 전화·문자·톡 자동안내 --- */
+    function buildMsg(idx, c, cli) {
+      const s = state.settings;
+      const fin = calcCaseFinance(c);
+      const missing = (c.docChecklist || []).filter(d => d.status === '미비').map((d, i) => `  ${i + 1}. ${d.item}`).join('\n');
+      const docsTxt = missing ? `\n[준비·제출해 주실 미비 서류]\n${missing}\n` : '\n(현재 모든 필수 구비서류가 완료되었습니다.)\n';
+      const foot = `\n\n감사합니다.\n${s.officeName}\n전화: ${s.phoneOffice} / ${s.phoneMobile1}`;
+      const list = [
+        `안녕하세요, ${cli.name}님. ${s.officeName}입니다.\n[${c.title}] 위임 업무가 정식 접수되었습니다.\n관할 관청(${c.agency || '관할기관'}) 제출을 위해 아래 서류를 준비 부탁드립니다.${docsTxt}${foot}`,
+        `안녕하세요, ${cli.name}님. ${s.officeName}입니다.\n진행 중인 [${c.title}] 건의 미비 서류 제출을 안내드립니다.${docsTxt}서류가 준비되시는 대로 사진 전송 또는 방문 전달 부탁드립니다.${foot}`,
+        `안녕하세요, ${cli.name}님. ${s.officeName}입니다.\n[${c.title}] 중간 진행 경과를 보고드립니다.\n- 관할 관청: ${c.agency || '-'}\n- 현재 처리 상태: ${c.reviewStatus}\n- 처리 예정일: ${c.dueDate || '-'}\n${c.reviewSummary ? '- 주요 내용: ' + c.reviewSummary : ''}${foot}`,
+        `안녕하세요, ${cli.name}님. ${s.officeName}입니다.\n[${c.title}] 심사 중 관할 관청의 보완 요청에 대응 중입니다.${docsTxt}신속히 보완 제출하여 최상의 결과를 이끌어내겠습니다.${foot}`,
+        `안녕하세요, ${cli.name}님. ${s.officeName}입니다.\n위임해 주신 [${c.title}] 업무가 최종 완료되었습니다.\n- 최종 정산(납부)액: ${fmtWon(fin.balance)} (총액 ${fmtWon(fin.grandTotal)} / 기납부 ${fmtWon(fin.paid)})\n- 입금계좌: ${s.bankAccount}\n믿고 맡겨주셔서 감사드립니다.${foot}`,
+        `안녕하세요, ${cli.name}님. ${s.officeName}입니다.\n지난 [${c.title}] 완료 이후 잘 지내고 계신지 안부 인사드립니다.\n${c.postCompliance ? '[안내] ' + c.postCompliance + '\n' : ''}추가 문의나 갱신 일정 등 도움이 필요하시면 언제든 편하게 연락 주십시오.${foot}`
+      ];
+      return list[idx] || list[0];
+    }
+
+    function renderTabMessages(panel, c, cli) {
+      const names = ['1) 초기 수임·준비서류', '2) 미비서류 요청', '3) 진행경과 중간보고', '4) 보완대응 안내', '5) 최종완료·정산안내', '6) 사후관리 안부'];
+      panel.innerHTML = `
+        <div class="bg-white rounded-2xl p-6 shadow-card border border-slate-100 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-bold text-navy-900">아이패드 원클릭 전화·문자·카카오톡 자동안내</h3>
+              <p class="text-xs text-slate-400">미비 서류, 관할 관청, 예정일, 정산액이 자동 삽입됩니다.</p>
+            </div>
+            <span class="text-xs font-bold px-3 py-1.5 rounded-lg bg-navy-50 text-navy-900">수신: ${esc(cli.name)} (${esc(cli.phone)})</span>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            ${names.map((n, i) => `<button onclick="document.getElementById('ws-msg-ta').value=buildMsg(${i}, state.cases.find(x=>x.id==='${c.id}'), getClient('${cli.id}'))" class="px-3 py-2 rounded-xl border border-slate-200 bg-ivory hover:bg-gold-50 hover:border-gold-500 text-xs font-bold text-navy-900">${n}</button>`).join('')}
+          </div>
+          <textarea id="ws-msg-ta" rows="10" class="w-full p-4 rounded-xl border border-slate-200 text-sm leading-relaxed focus:border-navy-900 outline-none">${esc(buildMsg(1, c, cli))}</textarea>
+          <div class="flex flex-wrap gap-2.5">
+            <button onclick="triggerCall('${esc(cli.phone)}')" class="touch-btn px-4 py-2.5 rounded-xl bg-slate-800 text-white text-sm font-bold flex items-center gap-2"><i class="fa-solid fa-phone"></i> 전화</button>
+            <button onclick="triggerSMS('${esc(cli.phone)}', document.getElementById('ws-msg-ta').value)" class="touch-btn px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-bold flex items-center gap-2"><i class="fa-solid fa-comment-sms"></i> 문자 보내기</button>
+            <button onclick="triggerShare('${esc(c.title)}', document.getElementById('ws-msg-ta').value)" class="touch-btn px-4 py-2.5 rounded-xl bg-[#FEE500] text-[#191919] text-sm font-extrabold flex items-center gap-2"><i class="fa-solid fa-comment"></i> 카카오톡 / 공유</button>
+            <button onclick="copyToClipboard(document.getElementById('ws-msg-ta').value)" class="touch-btn px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-700 text-sm font-bold flex items-center gap-2"><i class="fa-regular fa-copy"></i> 복사</button>
+          </div>
+        </div>
+      `;
+    }
+
+    /* --- TAB 7: 4종 공식 A4 문서 출력 --- */
+    let activeDocType = 'official_report';
+    let reportMode = '중간 진행 보고';
+
+    async function renderTabReports(panel, c, cli) {
+      for (const fl of (c.fieldLogs || [])) {
+        for (const m of (fl.media || [])) {
+          if (!m.inlineUrl && !mediaCache[m.id]) {
+            const rec = await getMediaFromIDB(m.id);
+            if (rec && rec.dataUrl) mediaCache[m.id] = rec.dataUrl;
+          }
+        }
+      }
+      const types = [
+        { id: 'official_report', label: '1) 행정사 업무 진행(중간·최종) 보고서' },
+        { id: 'premium_report', label: '2) 프리미엄 종합 현황 보고서(현장사진 포함)' },
+        { id: 'form06', label: '3) 업무 상담 및 진행 점검표 (양식06)' },
+        { id: 'contract', label: '4) 행정사 업무 위임계약서' }
+      ];
+
+      panel.innerHTML = `
+        <div class="space-y-5">
+          <div class="bg-white rounded-2xl p-5 shadow-card border border-slate-100 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap gap-2">
+                ${types.map(t => `<button onclick="activeDocType='${t.id}'; renderWorkspace(document.getElementById('main-view'))" class="touch-btn px-3.5 py-2 rounded-xl text-xs font-bold ${activeDocType === t.id ? 'bg-navy-900 text-gold-400' : 'bg-ivory text-slate-700 border border-slate-200'}">${t.label}</button>`).join('')}
+              </div>
+              <button onclick="printDoc('${c.id}')" class="touch-btn px-5 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 font-extrabold text-sm flex items-center gap-2 shrink-0"><i class="fa-solid fa-print"></i> A4 인쇄 / PDF 저장</button>
+            </div>
+            ${activeDocType === 'official_report' || activeDocType === 'premium_report' ? `
+              <div class="flex items-center gap-2 pt-2 border-t border-slate-100">
+                <span class="text-xs font-bold text-slate-500">보고 구분:</span>
+                <button onclick="reportMode='중간 진행 보고'; renderWorkspace(document.getElementById('main-view'))" class="px-3 py-1 rounded-lg text-xs font-bold ${reportMode === '중간 진행 보고' ? 'bg-navy-900 text-white' : 'bg-slate-100 text-slate-600'}">☑ 중간 진행 보고</button>
+                <button onclick="reportMode='최종 완료 보고'; renderWorkspace(document.getElementById('main-view'))" class="px-3 py-1 rounded-lg text-xs font-bold ${reportMode === '최종 완료 보고' ? 'bg-navy-900 text-white' : 'bg-slate-100 text-slate-600'}">☑ 최종 완료 보고</button>
+              </div>
+            ` : ''}
+          </div>
+
+          <div class="bg-slate-200/70 p-3 sm:p-6 rounded-2xl overflow-x-auto">
+            <div class="bg-white max-w-[820px] mx-auto shadow-elevated rounded-lg p-6 sm:p-10 text-slate-900">
+              ${buildDocumentHTML(c.id, activeDocType)}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function buildDocumentHTML(cid, type) {
+      const c = state.cases.find(x => x.id === cid);
+      const cli = getClient(c.clientId);
+      const s = state.settings;
+      const fin = calcCaseFinance(c);
+      const today = new Date().toISOString().split('T')[0];
+
+      // 1 & 2: 공식 보고서 & 프리미엄 보고서
+      if (type === 'official_report' || type === 'premium_report') {
+        const stepsWithData = (c.steps || []).filter(st => st.content || st.date || st.done);
+        const mediaItems = [];
+        if (type === 'premium_report') {
+          (c.fieldLogs || []).forEach(fl => (fl.media || []).forEach(m => {
+            if (m.includeInReport !== false) mediaItems.push({ ...m, src: m.inlineUrl || mediaCache[m.id] || '', date: fl.date });
+          }));
+        }
+        return `
+          <div style="font-family:'Noto Sans KR',sans-serif;color:#111;">
+            <div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #0F223D;padding-bottom:10px;margin-bottom:14px;">
+              <div>
+                <div style="font-size:11px;font-weight:700;color:#C5A059;letter-spacing:1px;">${esc(s.officeName)} · ADMINISTRATIVE WORK REPORT</div>
+                <div style="font-size:20px;font-weight:800;color:#0F223D;margin-top:2px;">${type === 'premium_report' ? '프리미엄 종합 현황 보고서' : '행정사 업무 진행(중간·최종) 보고서'}</div>
+              </div>
+              <div style="text-align:right;font-size:11px;line-height:1.6;">
+                <div><strong>보고 구분:</strong> ${reportMode === '중간 진행 보고' ? '☑ 중간 진행 보고  ☐ 최종 완료 보고' : '☐ 중간 진행 보고  ☑ 최종 완료 보고'}</div>
+                <div><strong>보고 일자:</strong> ${today}</div>
+              </div>
+            </div>
+
+            <div style="font-size:12.5px;font-weight:800;color:#0F223D;margin:12px 0 6px;">1. 위임 사건 기본 개요</div>
+            <table style="width:100%;border-collapse:collapse;font-size:11.5px;margin-bottom:14px;">
+              <tr>
+                <th style="border:1px solid #94A3B8;background:#F1F5F9;padding:6px;width:20%;text-align:left;">의뢰인(성명/상호)</th>
+                <td style="border:1px solid #94A3B8;padding:6px;width:30%;font-weight:700;">${esc(cli.name)}</td>
+                <th style="border:1px solid #94A3B8;background:#F1F5F9;padding:6px;width:20%;text-align:left;">관리번호 / 위임일</th>
+                <td style="border:1px solid #94A3B8;padding:6px;">${esc(c.manageNo)} / ${esc(c.delegationDate || '-')}</td>
+              </tr>
+              <tr>
+                <th style="border:1px solid #94A3B8;background:#F1F5F9;padding:6px;text-align:left;">위임 업무명</th>
+                <td colspan="3" style="border:1px solid #94A3B8;padding:6px;font-weight:700;">${esc(c.title)}</td>
+              </tr>
+              <tr>
+                <th style="border:1px solid #94A3B8;background:#F1F5F9;padding:6px;text-align:left;">제출 관청 / 접수번호</th>
+                <td style="border:1px solid #94A3B8;padding:6px;">${esc(c.agency || '-')} / ${esc(c.receiptNo || '-')}</td>
+                <th style="border:1px solid #94A3B8;background:#F1F5F9;padding:6px;text-align:left;">처리 예정일 / 완료일</th>
+                <td style="border:1px solid #94A3B8;padding:6px;">${esc(c.dueDate || '-')} / ${esc(c.completedDate || '진행중')}</td>
+              </tr>
+            </table>
+
+            <div style="font-size:12.5px;font-weight:800;color:#0F223D;margin:12px 0 6px;">2. 업무 진행 경과 및 주요 처리 내역</div>
+            <table style="width:100%;border-collapse:collapse;font-size:11px;margin-bottom:14px;">
+              <thead><tr style="background:#F1F5F9;"><th style="border:1px solid #94A3B8;padding:5px;width:16%;">일자</th><th style="border:1px solid #94A3B8;padding:5px;width:26%;">진행 단계</th><th style="border:1px solid #94A3B8;padding:5px;text-align:left;">세부 처리 내용 및 관청 협의 사항</th></tr></thead>
+              <tbody>
+                ${(stepsWithData.length ? stepsWithData : [{ date: '-', step: '진행 중', content: '세부 경과 입력 대기' }]).map(st => `
+                  <tr><td style="border:1px solid #94A3B8;padding:5px;text-align:center;">${esc(st.date || '-')}</td><td style="border:1px solid #94A3B8;padding:5px;font-weight:600;">${esc(st.step)} ${st.done ? '(완)' : ''}</td><td style="border:1px solid #94A3B8;padding:5px;">${esc(st.content || '-')}</td></tr>
+                `).join('')}
+              </tbody>
+            </table>
+
+            <div style="font-size:12.5px;font-weight:800;color:#0F223D;margin:12px 0 6px;">3. 심사 현황·보완 대응 및 최종 처리 결과</div>
+            <table style="width:100%;border-collapse:collapse;font-size:11.5px;margin-bottom:14px;">
+              <tr>
+                <th style="border:1px solid #94A3B8;background:#F1F5F9;padding:6px;width:22%;text-align:left;">현재 처리 상태</th>
+                <td style="border:1px solid #94A3B8;padding:6px;">${REVIEW_STATUSES.map(rs => `${c.reviewStatus === rs ? '☑' : '☐'} ${rs}${rs === '기타' && c.reviewStatusEtc ? '(' + esc(c.reviewStatusEtc) + ')' : ''}`).join(' &nbsp; ')}</td>
+              </tr>
+              <tr>
+                <th style="border:1px solid #94A3B8;background:#F1F5F9;padding:6px;text-align:left;">보완 요구 내용 및<br/>최종 결과 요약</th>
+                <td style="border:1px solid #94A3B8;padding:6px;line-height:1.6;">${esc(c.reviewSummary || '-')}</td>
+              </tr>
+            </table>
+
+            <div style="font-size:12.5px;font-weight:800;color:#0F223D;margin:12px 0 6px;">4. 교부 서류 및 향후 의뢰인 준수·안내 사항</div>
+            <table style="width:100%;border-collapse:collapse;font-size:11.5px;margin-bottom:14px;">
+              <tr>
+                <th style="border:1px solid #94A3B8;background:#F1F5F9;padding:6px;width:22%;text-align:left;">첨부·교부 서류</th>
+                <td style="border:1px solid #94A3B8;padding:6px;">${DELIVERED_DOCS_OPTS.map(d => `${(c.deliveredDocs || []).includes(d) ? '☑' : '☐'} ${d}`).join(' &nbsp; ')} ${c.deliveredDocsEtc ? '(' + esc(c.deliveredDocsEtc) + ')' : ''}</td>
+              </tr>
+              <tr>
+                <th style="border:1px solid #94A3B8;background:#F1F5F9;padding:6px;text-align:left;">사후 준수 사항 및<br/>갱신·변경신고 기한</th>
+                <td style="border:1px solid #94A3B8;padding:6px;">${esc(c.postCompliance || '-')}</td>
+              </tr>
+            </table>
+
+            <div style="font-size:12.5px;font-weight:800;color:#0F223D;margin:12px 0 6px;">5. 보수 및 실비 정산 내역</div>
+            <table style="width:100%;border-collapse:collapse;font-size:11.5px;margin-bottom:14px;">
+              <tr>
+                <th style="border:1px solid #94A3B8;background:#F1F5F9;padding:6px;width:22%;text-align:left;">약정 총 보수액</th>
+                <td style="border:1px solid #94A3B8;padding:6px;width:28%;">${fmtWon(fin.agreed)} (부가세 ${c.fees.vatMode})</td>
+                <th style="border:1px solid #94A3B8;background:#F1F5F9;padding:6px;width:22%;text-align:left;">기납부액 (착수금)</th>
+                <td style="border:1px solid #94A3B8;padding:6px;">${fmtWon(fin.paid)}</td>
+              </tr>
+              <tr>
+                <th style="border:1px solid #94A3B8;background:#F1F5F9;padding:6px;text-align:left;">잔금 / 성공보수</th>
+                <td style="border:1px solid #94A3B8;padding:6px;">${fmtWon(c.fees.successFee)}</td>
+                <th style="border:1px solid #94A3B8;background:#F1F5F9;padding:6px;text-align:left;">관청 실비 정산</th>
+                <td style="border:1px solid #94A3B8;padding:6px;">${fmtWon(fin.totalExpenses)} (인지·증지·공증 등)</td>
+              </tr>
+              <tr>
+                <th style="border:1px solid #94A3B8;background:#F1F5F9;padding:6px;text-align:left;">최종 정산(납부)액</th>
+                <td style="border:1px solid #94A3B8;padding:6px;font-weight:800;color:#0F223D;">${fmtWon(fin.balance)}</td>
+                <th style="border:1px solid #94A3B8;background:#F1F5F9;padding:6px;text-align:left;">증빙 발행 여부</th>
+                <td style="border:1px solid #94A3B8;padding:6px;">${RECEIPT_TYPES.slice(0, 3).map(rt => `${c.fees.receiptType === rt ? '☑' : '☐'} ${rt}`).join(' ')}</td>
+              </tr>
+            </table>
+
+            ${type === 'premium_report' && ((c.fieldLogs || []).length > 0 || mediaItems.length > 0) ? `
+              <div class="print-break-inside-avoid" style="margin-top:16px;">
+                <div style="font-size:12.5px;font-weight:800;color:#0F223D;margin-bottom:6px;">6. 현장점검 기록 및 첨부 사진·동영상</div>
+                ${(c.fieldLogs || []).map(fl => `<div style="border:1px solid #CBD5E1;padding:8px;margin-bottom:8px;font-size:11px;"><strong>[${esc(fl.date)}] ${esc(fl.location)}</strong> — ${esc(fl.status)}<br/>${esc(fl.notes)}</div>`).join('')}
+                ${mediaItems.length > 0 ? `
+                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px;">
+                    ${mediaItems.map(m => `
+                      <div style="border:1px solid #CBD5E1;border-radius:6px;overflow:hidden;break-inside:avoid;">
+                        ${m.type === 'video' ? `<div style="padding:18px;background:#0F223D;color:#C5A059;text-align:center;font-size:11px;font-weight:700;">[첨부 동영상] ${esc(m.name)}</div>` : `<img src="${m.src}" style="width:100%;height:150px;object-fit:cover;display:block;" />`}
+                        <div style="padding:5px 8px;font-size:10.5px;background:#F8FAFC;font-weight:600;">${esc(m.caption || m.name)}</div>
+                      </div>
+                    `).join('')}
+                  </div>
+                ` : ''}
+              </div>
+            ` : ''}
+
+            <div style="margin-top:20px;padding-top:10px;border-top:2px solid #0F223D;display:flex;justify-content:space-between;align-items:center;font-size:11px;">
+              <div><strong>${esc(s.officeName)}</strong> · 업무신고번호: ${esc(s.regNo)} · 문의: ${esc(s.phoneOffice)}</div>
+              <div style="font-weight:800;font-size:12px;">담당 행정사: ${esc(s.repName)} &nbsp; (인)</div>
+            </div>
+          </div>
+        `;
+      }
+
+      // 3: 양식06 (1~2페이지 전체)
+      if (type === 'form06') {
+        return `
+          <div style="font-family:'Noto Sans KR',sans-serif;color:#111;font-size:11px;">
+            <h1 style="text-align:center;font-size:18px;font-weight:800;color:#0F223D;margin-bottom:12px;">행정사 업무 상담 및 진행 사항 점검표</h1>
+            <table style="width:100%;border-collapse:collapse;margin-bottom:12px;">
+              <tr><th style="border:1px solid #94A3B8;background:#F1F5F9;padding:5px;width:18%;">상담 일시</th><td style="border:1px solid #94A3B8;padding:5px;width:32%;">${esc((c.consultDateTime || '').replace('T', ' '))}</td><th style="border:1px solid #94A3B8;background:#F1F5F9;padding:5px;width:18%;">고객 번호</th><td style="border:1px solid #94A3B8;padding:5px;">${esc(cli.clientNo)}</td></tr>
+              <tr><th style="border:1px solid #94A3B8;background:#F1F5F9;padding:5px;">의뢰인</th><td style="border:1px solid #94A3B8;padding:5px;">${esc(cli.name)}</td><th style="border:1px solid #94A3B8;background:#F1F5F9;padding:5px;">연락처</th><td style="border:1px solid #94A3B8;padding:5px;">${esc(cli.phone)}</td></tr>
+              <tr><th style="border:1px solid #94A3B8;background:#F1F5F9;padding:5px;">주소</th><td colspan="3" style="border:1px solid #94A3B8;padding:5px;">${esc(cli.address)}</td></tr>
+              <tr><th style="border:1px solid #94A3B8;background:#F1F5F9;padding:5px;">관할 관청</th><td colspan="3" style="border:1px solid #94A3B8;padding:5px;">${esc(c.agency)}</td></tr>
+              <tr><th style="border:1px solid #94A3B8;background:#F1F5F9;padding:5px;">업무 분류</th><td colspan="3" style="border:1px solid #94A3B8;padding:5px;line-height:1.6;">${Object.keys(WORK_CATEGORIES).map(k => `${c.category === k ? '☑' : '☐'} ${WORK_CATEGORIES[k].label}`).join('<br/>')}</td></tr>
+              <tr><th style="border:1px solid #94A3B8;background:#F1F5F9;padding:5px;">상담 내용<br/>(사실 관계)</th><td colspan="3" style="border:1px solid #94A3B8;padding:5px;">${esc(c.facts)}</td></tr>
+              <tr><th style="border:1px solid #94A3B8;background:#F1F5F9;padding:5px;">검토 의견<br/>(행정사 판단)</th><td colspan="3" style="border:1px solid #94A3B8;padding:5px;">${esc(c.opinion)}</td></tr>
+              <tr><th style="border:1px solid #94A3B8;background:#F1F5F9;padding:5px;">비용 안내</th><td colspan="3" style="border:1px solid #94A3B8;padding:5px;">착수금: ${fmtWon(c.fees.retainer)} / 성공보수: ${fmtWon(c.fees.successFee)} (기타 실비: ${fmtWon(fin.totalExpenses)})</td></tr>
+              <tr><th style="border:1px solid #94A3B8;background:#F1F5F9;padding:5px;">결론</th><td colspan="3" style="border:1px solid #94A3B8;padding:5px;">${CONCLUSIONS.map(cn => `${c.conclusion === cn ? '☑' : '☐'} ${cn}`).join(' &nbsp; ')}</td></tr>
+            </table>
+
+            <div style="font-weight:800;margin:10px 0 4px;">업무진행 점검표</div>
+            <table style="width:100%;border-collapse:collapse;margin-bottom:12px;">
+              <thead><tr style="background:#F1F5F9;"><th style="border:1px solid #94A3B8;padding:4px;width:28%;">진행 단계</th><th style="border:1px solid #94A3B8;padding:4px;">진행 내용</th><th style="border:1px solid #94A3B8;padding:4px;width:16%;">예정일</th><th style="border:1px solid #94A3B8;padding:4px;width:8%;">확인</th></tr></thead>
+              <tbody>${(c.steps || []).map(st => `<tr><td style="border:1px solid #94A3B8;padding:4px;">${esc(st.step)}</td><td style="border:1px solid #94A3B8;padding:4px;">${esc(st.content)}</td><td style="border:1px solid #94A3B8;padding:4px;text-align:center;">${esc(st.date)}</td><td style="border:1px solid #94A3B8;padding:4px;text-align:center;">${st.done ? '☑' : '☐'}</td></tr>`).join('')}</tbody>
+            </table>
+
+            <div style="font-weight:800;margin:10px 0 4px;">사후 관리</div>
+            <table style="width:100%;border-collapse:collapse;margin-bottom:14px;">
+              <tr><th style="border:1px solid #94A3B8;background:#F1F5F9;padding:4px;width:20%;">고객 안내 사항</th><td colspan="2" style="border:1px solid #94A3B8;padding:4px;">${esc(c.afterCare?.clientNotice)}</td></tr>
+              <tr><th style="border:1px solid #94A3B8;background:#F1F5F9;padding:4px;">미결사항</th><td colspan="2" style="border:1px solid #94A3B8;padding:4px;">${esc(c.afterCare?.pendingIssue)}</td></tr>
+              <tr><td style="border:1px solid #94A3B8;padding:4px;"><strong>후속 연락예정일:</strong> ${esc(c.afterCare?.nextContactDate || '-')}</td><td style="border:1px solid #94A3B8;padding:4px;"><strong>사건 종료일:</strong> ${esc(c.afterCare?.endDate || '-')}</td><td style="border:1px solid #94A3B8;padding:4px;"><strong>자료 보관 및 파기:</strong> ${esc(c.afterCare?.retentionUntil || '-')}</td></tr>
+            </table>
+
+            <div class="print-page-break"></div>
+            <div style="font-weight:800;margin:10px 0 4px;">추가 상담 내용 및 사후 조치에 대한 기록</div>
+            <table style="width:100%;border-collapse:collapse;margin-bottom:12px;">
+              <thead><tr style="background:#F1F5F9;"><th style="border:1px solid #94A3B8;padding:4px;width:20%;">기록 일시</th><th style="border:1px solid #94A3B8;padding:4px;">주요 사항 및 상담 내용</th><th style="border:1px solid #94A3B8;padding:4px;width:20%;">비고</th></tr></thead>
+              <tbody>${(c.extraLogs || []).map(l => `<tr><td style="border:1px solid #94A3B8;padding:4px;">${esc(l.date)}</td><td style="border:1px solid #94A3B8;padding:4px;">[${esc(l.channel)}] ${esc(l.content)}</td><td style="border:1px solid #94A3B8;padding:4px;">${esc(l.note)}</td></tr>`).join('')}</tbody>
+            </table>
+
+            <div style="font-weight:800;margin:10px 0 4px;">업무 진행 및 서류 준비 체크리스트</div>
+            <table style="width:100%;border-collapse:collapse;margin-bottom:12px;">
+              <thead><tr style="background:#F1F5F9;"><th style="border:1px solid #94A3B8;padding:4px;width:22%;">구분</th><th style="border:1px solid #94A3B8;padding:4px;">구비서류 및 세부 확인 내용</th><th style="border:1px solid #94A3B8;padding:4px;width:16%;">발급 주체</th><th style="border:1px solid #94A3B8;padding:4px;width:12%;">진행 상태</th></tr></thead>
+              <tbody>${(c.docChecklist || []).map(d => `<tr><td style="border:1px solid #94A3B8;padding:4px;font-weight:600;">${esc(d.group)}</td><td style="border:1px solid #94A3B8;padding:4px;">${esc(d.item)}</td><td style="border:1px solid #94A3B8;padding:4px;text-align:center;">${esc(d.issuer)}</td><td style="border:1px solid #94A3B8;padding:4px;text-align:center;font-weight:700;">${esc(d.status)}</td></tr>`).join('')}</tbody>
+            </table>
+
+            <div style="font-weight:800;margin:10px 0 4px;">실무 프로세스 및 업무종료 체크리스트</div>
+            <table style="width:100%;border-collapse:collapse;margin-bottom:16px;">
+              <thead><tr style="background:#F1F5F9;"><th style="border:1px solid #94A3B8;padding:4px;width:30%;">구비서류 / 진행 절차명</th><th style="border:1px solid #94A3B8;padding:4px;">발급처 및 세부 요건 내용</th><th style="border:1px solid #94A3B8;padding:4px;width:14%;">진행 상태</th></tr></thead>
+              <tbody>${(c.processChecklist || []).map(p => `<tr><td style="border:1px solid #94A3B8;padding:4px;font-weight:600;">${esc(p.title)}</td><td style="border:1px solid #94A3B8;padding:4px;">${esc(p.detail)}</td><td style="border:1px solid #94A3B8;padding:4px;text-align:center;font-weight:700;">${esc(p.status)}</td></tr>`).join('')}</tbody>
+            </table>
+
+            <div style="text-align:center;font-size:10.5px;color:#475569;border-top:1px solid #CBD5E1;padding-top:8px;">${esc(s.footerBrand)}</div>
+          </div>
+        `;
+      }
+
+      // 4: 위임계약서
+      return `
+        <div style="font-family:'Noto Sans KR',sans-serif;color:#111;">
+          <h1 style="text-align:center;font-size:22px;font-weight:800;color:#0F223D;letter-spacing:4px;margin-bottom:18px;">행정사 업무 위임계약서</h1>
+          <p style="font-size:12px;line-height:1.7;margin-bottom:14px;">위임인 <strong>${esc(cli.name)}</strong>(이하 "갑")과 수임인 <strong>${esc(s.officeName)}</strong>(이하 "을")은 아래와 같이 행정사법 제2조에 따른 행정업무 대행 위임계약을 체결한다.</p>
+          <table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:16px;">
+            <tr><th style="border:1px solid #94A3B8;background:#F1F5F9;padding:7px;width:22%;text-align:left;">위임 업무명</th><td style="border:1px solid #94A3B8;padding:7px;font-weight:700;">${esc(c.title)}</td></tr>
+            <tr><th style="border:1px solid #94A3B8;background:#F1F5F9;padding:7px;text-align:left;">관할 관청</th><td style="border:1px solid #94A3B8;padding:7px;">${esc(c.agency || '-')}</td></tr>
+            <tr><th style="border:1px solid #94A3B8;background:#F1F5F9;padding:7px;text-align:left;">약정 보수 및 실비</th><td style="border:1px solid #94A3B8;padding:7px;">약정 총 보수 ${fmtWon(fin.agreed)} (부가세 ${c.fees.vatMode}) · 착수금 ${fmtWon(c.fees.retainer)} / 성공보수 ${fmtWon(c.fees.successFee)} · 실비 별도정산</td></tr>
+            <tr><th style="border:1px solid #94A3B8;background:#F1F5F9;padding:7px;text-align:left;">입금 계좌</th><td style="border:1px solid #94A3B8;padding:7px;">${esc(s.bankAccount)}</td></tr>
+          </table>
+          <div style="background:#FBF8F1;border:1px solid #E5D5B5;border-radius:8px;padding:12px;font-size:11.5px;line-height:1.7;margin-bottom:24px;">
+            <strong>[특약 및 면책·해지 조항]</strong><br/>${esc(s.contractClause)}
+          </div>
+          <div style="text-align:center;font-size:12px;margin-bottom:24px;">계약일자: ${esc(c.delegationDate || today)}</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;font-size:12px;">
+            <div style="border:1px solid #94A3B8;border-radius:8px;padding:14px;">
+              <div style="font-weight:700;margin-bottom:8px;">위임인 (갑)</div>
+              <div>성명: ${esc(cli.name)} &nbsp;&nbsp;&nbsp; (서명/인)</div>
+              <div style="margin-top:6px;">연락처: ${esc(cli.phone)}</div>
+            </div>
+            <div style="border:1px solid #94A3B8;border-radius:8px;padding:14px;">
+              <div style="font-weight:700;margin-bottom:8px;">수임인 (을)</div>
+              <div>상호: ${esc(s.officeName)}</div>
+              <div style="margin-top:6px;">담당 행정사: ${esc(s.repName)} (${esc(s.regNo)}) (인)</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function printDoc(cid) {
+      document.getElementById('print-stage').innerHTML = buildDocumentHTML(cid, activeDocType);
+      setTimeout(() => window.print(), 150);
+    }
+
+    /* =========================================================================
+       9. VIEW 3: CLIENTS CRM & AFTER-CARE
+       ========================================================================= */
+    function renderClientsView(container) {
+      container.innerHTML = `
+        <div class="space-y-5">
+          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            ${state.clients.map(cl => {
+              const linked = state.cases.filter(c => c.clientId === cl.id);
+              return `
+                <div class="bg-white rounded-2xl p-5 shadow-card border border-slate-100 flex flex-col justify-between space-y-4">
+                  <div>
+                    <div class="flex items-center justify-between mb-1">
+                      <span class="font-bold text-navy-900 text-base">${esc(cl.name)}</span>
+                      <span class="text-xs text-slate-400">${esc(cl.clientNo)}</span>
+                    </div>
+                    <div class="text-xs text-slate-600 space-y-1">
+                      <div><i class="fa-solid fa-phone w-4 text-slate-400"></i> ${esc(cl.phone)}</div>
+                      <div><i class="fa-solid fa-location-dot w-4 text-slate-400"></i> ${esc(cl.address || '-')}</div>
+                    </div>
+                    <div class="mt-3 space-y-1.5">
+                      ${linked.map(lc => `
+                        <button onclick="openWorkspace('${lc.id}','middle')" class="w-full text-left px-3 py-2 rounded-xl bg-ivory hover:bg-navy-50 border border-slate-200 text-xs">
+                          <div class="font-bold text-navy-900 truncate">${esc(lc.title)}</div>
+                          <div class="text-[11px] text-slate-500 mt-0.5">후속연락: ${esc(lc.afterCare?.nextContactDate || '-')} · 보존기한: ${esc(lc.afterCare?.retentionUntil || '-')}</div>
+                        </button>
+                      `).join('')}
+                    </div>
+                  </div>
+                  <div class="pt-3 border-t border-slate-100 flex gap-2">
+                    <button onclick="triggerCall('${esc(cl.phone)}')" class="flex-1 py-2 rounded-xl bg-slate-100 text-navy-900 text-xs font-bold"><i class="fa-solid fa-phone mr-1"></i>전화</button>
+                    <button onclick="triggerSMS('${esc(cl.phone)}')" class="flex-1 py-2 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-bold"><i class="fa-solid fa-comment-sms mr-1"></i>문자</button>
+                    <button onclick="openNewCaseModal('${cl.id}')" class="flex-1 py-2 rounded-xl bg-navy-900 text-white text-xs font-bold">+ 재접수</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       10. VIEW 4: 행정사 업무처리부 (법정 비치 장부 - 첨부 PDF 100% 반영)
+       ========================================================================= */
+    let registryYear = String(new Date().getFullYear());
+
+    function getCombinedRegistryRows(yearFilter) {
+      const autoRows = state.cases.map(c => {
+        const cli = getClient(c.clientId);
+        const fin = calcCaseFinance(c);
+        const delDate = c.delegationDate || (c.consultDateTime || '').slice(0, 10);
+        return {
+          source: 'case',
+          id: c.id,
+          date: delDate,
+          clientName: cli.name,
+          clientContact: `${cli.address || ''} / ${cli.phone || ''}`,
+          workDesc: `${c.title} (${c.agency || '-'})`,
+          result: `${c.completedDate || c.dueDate || '-'} / ${c.reviewStatus}`,
+          fee: fin.totalFeeWithVat,
+          note: `${c.fees.receiptType || '미발행'}`
+        };
+      });
+      const manual = (state.manualRegistry || []).map(r => ({ ...r, source: 'manual' }));
+      const all = [...autoRows, ...manual].filter(r => !yearFilter || yearFilter === 'ALL' || (r.date || '').startsWith(yearFilter));
+      all.sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+      return all;
+    }
+
+    function renderRegistryView(container) {
+      const s = state.settings;
+      const rows = getCombinedRegistryRows(registryYear);
+      const years = ['ALL', '2027', '2026', '2025'];
+
+      container.innerHTML = `
+        <div class="space-y-5">
+          <div class="bg-white rounded-2xl p-5 shadow-card border border-slate-100 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span class="text-xs font-bold px-3 py-1 rounded-full bg-navy-900 text-gold-400">행정사법 비치 장부 · 보존기간 3년</span>
+              <select onchange="registryYear=this.value; renderRegistryView(document.getElementById('main-view'))" class="px-3 py-2 rounded-xl border border-slate-200 text-sm font-bold bg-white">
+                ${years.map(y => `<option value="${y}" ${registryYear === y ? 'selected' : ''}>${y === 'ALL' ? '전체 연도' : y + '년'}</option>`).join('')}
+              </select>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="openAddRegistryModal()" class="touch-btn px-4 py-2 rounded-xl bg-navy-50 text-navy-900 text-xs font-bold hover:bg-navy-100">+ 직접 행 추가</button>
+              <button onclick="printRegistryBook()" class="touch-btn px-5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 text-xs sm:text-sm font-extrabold flex items-center gap-2"><i class="fa-solid fa-print"></i> 업무처리부 A4 인쇄/PDF</button>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-6 shadow-card border border-slate-100 overflow-x-auto">
+            <div class="text-center mb-4">
+              <div class="text-xs text-slate-500">행정사법 비치 장부 · 보존기간 3년</div>
+              <h2 class="text-xl font-extrabold text-navy-900 tracking-widest mt-1">행 정 사 업 무 처 리 부</h2>
+              <div class="text-xs text-slate-600 mt-2">사무소명: <strong>${esc(s.officeName)}</strong> | 업무신고번호: <strong>${esc(s.regNo)}</strong> | 행정사 성명: <strong>${esc(s.repName)}</strong> | 연도: <strong>${registryYear === 'ALL' ? '전체' : registryYear + '년'}</strong></div>
+            </div>
+
+            <table class="w-full text-xs border-collapse min-w-[820px]">
+              <thead>
+                <tr class="bg-navy-900 text-white">
+                  <th class="border border-slate-400 p-2 w-12">일련번호</th>
+                  <th class="border border-slate-400 p-2 w-24">위임(접수)일자</th>
+                  <th class="border border-slate-400 p-2 w-28">위임인 성명</th>
+                  <th class="border border-slate-400 p-2 w-48">위임인 주소 및 연락처</th>
+                  <th class="border border-slate-400 p-2">위임 업무 내용 (건명·제출 관청)</th>
+                  <th class="border border-slate-400 p-2 w-32">처리일자 및 결과</th>
+                  <th class="border border-slate-400 p-2 w-24 text-right">보수액 (원)</th>
+                  <th class="border border-slate-400 p-2 w-24">비고 (증빙 등)</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rows.length === 0 ? `<tr><td colspan="8" class="border border-slate-300 p-8 text-center text-slate-400">해당 연도의 업무처리 내역이 없습니다.</td></tr>` : rows.map((r, idx) => `
+                  <tr class="hover:bg-ivory">
+                    <td class="border border-slate-300 p-2 text-center font-bold">${idx + 1}</td>
+                    <td class="border border-slate-300 p-2 text-center">${esc(r.date)}</td>
+                    <td class="border border-slate-300 p-2 font-semibold">${esc(r.clientName)}</td>
+                    <td class="border border-slate-300 p-2">${esc(r.clientContact)}</td>
+                    <td class="border border-slate-300 p-2 font-medium text-navy-900 ${r.source === 'case' ? 'cursor-pointer hover:underline' : ''}" ${r.source === 'case' ? `onclick="openWorkspace('${r.id}','intake')"` : ''}>${esc(r.workDesc)}</td>
+                    <td class="border border-slate-300 p-2 text-center">${esc(r.result)}</td>
+                    <td class="border border-slate-300 p-2 text-right font-bold">${(Number(r.fee) || 0).toLocaleString('ko-KR')}</td>
+                    <td class="border border-slate-300 p-2 text-center">
+                      ${esc(r.note)}
+                      ${r.source === 'manual' ? `<button onclick="delManualRegistry('${r.id}')" class="ml-1 text-rose-500"><i class="fa-solid fa-xmark"></i></button>` : ''}
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+            <div class="text-xs text-slate-500 mt-4">※ 본 업무처리부는 행정사법에 따라 작성일로부터 3년간 사무소에 비치·보존하여야 합니다.</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function openAddRegistryModal() {
+      openModal(`
+        <div class="p-6 space-y-4">
+          <h3 class="font-bold text-navy-900">업무처리부 직접 행 추가</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input type="date" id="mr-date" value="${new Date().toISOString().split('T')[0]}" class="px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+            <input type="text" id="mr-name" placeholder="위임인 성명" class="px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+            <input type="text" id="mr-contact" placeholder="위임인 주소 및 연락처" class="sm:col-span-2 px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+            <input type="text" id="mr-desc" placeholder="위임 업무 내용 (건명·제출 관청)" class="sm:col-span-2 px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+            <input type="text" id="mr-res" placeholder="처리일자 및 결과" class="px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+            <input type="number" id="mr-fee" placeholder="보수액 (원)" class="px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+            <input type="text" id="mr-note" placeholder="비고 (증빙 등)" class="sm:col-span-2 px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+          </div>
+          <div class="flex justify-end gap-2">
+            <button onclick="closeModal()" class="touch-btn px-4 py-2 rounded-xl border border-slate-200 text-sm">취소</button>
+            <button onclick="saveManualRegistry()" class="touch-btn px-5 py-2 rounded-xl bg-navy-900 text-white text-sm font-bold">추가</button>
+          </div>
+        </div>
+      `, 'max-w-lg');
+    }
+
+    function saveManualRegistry() {
+      const name = document.getElementById('mr-name').value.trim();
+      const desc = document.getElementById('mr-desc').value.trim();
+      if (!name || !desc) return showToast('위임인 성명과 업무 내용을 입력해주세요.', 'error');
+      state.manualRegistry.push({
+        id: uid('mr'), date: document.getElementById('mr-date').value, clientName: name,
+        clientContact: document.getElementById('mr-contact').value.trim(), workDesc: desc,
+        result: document.getElementById('mr-res').value.trim(), fee: Number(document.getElementById('mr-fee').value) || 0,
+        note: document.getElementById('mr-note').value.trim()
+      });
+      saveState(); closeModal(); showToast('업무처리부에 추가되었습니다.'); renderRegistryView(document.getElementById('main-view'));
+    }
+
+    function delManualRegistry(id) {
+      state.manualRegistry = state.manualRegistry.filter(x => x.id !== id);
+      saveState(); renderRegistryView(document.getElementById('main-view'));
+    }
+
+    function printRegistryBook() {
+      const s = state.settings;
+      const rows = getCombinedRegistryRows(registryYear);
+      document.getElementById('print-stage').innerHTML = `
+        <div style="font-family:'Noto Sans KR',sans-serif;color:#111;">
+          <div style="font-size:10.5px;color:#475569;">행정사법 비치 장부 · 보존기간 3년</div>
+          <h1 style="text-align:center;font-size:20px;font-weight:800;letter-spacing:6px;margin:6px 0 12px;color:#0F223D;">행정사 업무처리부</h1>
+          <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:10px;border-bottom:2px solid #0F223D;padding-bottom:6px;">
+            <div>사무소명: <strong>${esc(s.officeName)}</strong> | 업무신고번호: <strong>${esc(s.regNo)}</strong></div>
+            <div>행정사 성명: <strong>${esc(s.repName)}</strong> | 연도: <strong>${registryYear === 'ALL' ? '전체' : registryYear + '년'}</strong></div>
+          </div>
+          <table style="width:100%;border-collapse:collapse;font-size:10.5px;">
+            <thead>
+              <tr style="background:#F1F5F9;">
+                <th style="border:1px solid #64748B;padding:5px;width:6%;">일련<br/>번호</th>
+                <th style="border:1px solid #64748B;padding:5px;width:11%;">위임(접수)<br/>일자</th>
+                <th style="border:1px solid #64748B;padding:5px;width:11%;">위임인<br/>성명</th>
+                <th style="border:1px solid #64748B;padding:5px;width:18%;">위임인 주소 및 연락처</th>
+                <th style="border:1px solid #64748B;padding:5px;">위임 업무 내용<br/>(건명·제출 관청)</th>
+                <th style="border:1px solid #64748B;padding:5px;width:14%;">처리일자<br/>및 결과</th>
+                <th style="border:1px solid #64748B;padding:5px;width:10%;">보수액<br/>(원)</th>
+                <th style="border:1px solid #64748B;padding:5px;width:9%;">비고<br/>(증빙 등)</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rows.map((r, i) => `
+                <tr>
+                  <td style="border:1px solid #64748B;padding:5px;text-align:center;">${i + 1}</td>
+                  <td style="border:1px solid #64748B;padding:5px;text-align:center;">${esc(r.date)}</td>
+                  <td style="border:1px solid #64748B;padding:5px;">${esc(r.clientName)}</td>
+                  <td style="border:1px solid #64748B;padding:5px;">${esc(r.clientContact)}</td>
+                  <td style="border:1px solid #64748B;padding:5px;">${esc(r.workDesc)}</td>
+                  <td style="border:1px solid #64748B;padding:5px;text-align:center;">${esc(r.result)}</td>
+                  <td style="border:1px solid #64748B;padding:5px;text-align:right;">${(Number(r.fee) || 0).toLocaleString('ko-KR')}</td>
+                  <td style="border:1px solid #64748B;padding:5px;text-align:center;">${esc(r.note)}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+          <div style="margin-top:14px;font-size:10.5px;color:#334155;">※ 본 업무처리부는 행정사법에 따라 작성일로부터 3년간 사무소에 비치·보존하여야 합니다.</div>
+        </div>
+      `;
+      setTimeout(() => window.print(), 150);
+    }
+
+    /* =========================================================================
+       11. VIEW 5, 6, 7: FINANCE, VAULT, SETTINGS
+       ========================================================================= */
+    function renderFinanceView(container) {
+      const inc = state.ledger.filter(l => l.type === '수입').reduce((s, l) => s + Number(l.amount), 0);
+      const exp = state.ledger.filter(l => l.type === '지출').reduce((s, l) => s + Number(l.amount), 0);
+      container.innerHTML = `
+        <div class="space-y-6">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-white rounded-2xl p-5 shadow-card border border-slate-100"><div class="text-xs text-slate-500">총 수입</div><div class="text-2xl font-extrabold text-emerald-600 mt-1">${fmtWon(inc)}</div></div>
+            <div class="bg-white rounded-2xl p-5 shadow-card border border-slate-100"><div class="text-xs text-slate-500">총 지출</div><div class="text-2xl font-extrabold text-rose-600 mt-1">${fmtWon(exp)}</div></div>
+            <div class="bg-navy-900 text-white rounded-2xl p-5 shadow-card"><div class="text-xs text-gold-400">순수익</div><div class="text-2xl font-extrabold mt-1">${fmtWon(inc - exp)}</div></div>
+          </div>
+          <div class="bg-white rounded-2xl p-5 shadow-card border border-slate-100 grid grid-cols-1 sm:grid-cols-5 gap-2.5">
+            <input type="date" id="led-date" value="${new Date().toISOString().split('T')[0]}" class="px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+            <select id="led-type" class="px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white"><option value="수입">수입</option><option value="지출">지출</option></select>
+            <input type="text" id="led-cat" placeholder="항목" class="px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+            <input type="number" id="led-amt" placeholder="금액(원)" class="px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+            <button onclick="addLedger()" class="touch-btn rounded-xl bg-navy-900 text-white text-sm font-bold">등록</button>
+            <input type="text" id="led-memo" placeholder="적요 / 메모" class="sm:col-span-5 px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+          </div>
+          <div class="bg-white rounded-2xl shadow-card border border-slate-100 overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-ivory text-xs text-slate-500 border-b border-slate-200"><tr><th class="p-3">일자</th><th class="p-3">구분</th><th class="p-3">항목</th><th class="p-3">내용</th><th class="p-3 text-right">금액</th><th class="p-3 text-center">삭제</th></tr></thead>
+              <tbody class="divide-y divide-slate-100">
+                ${state.ledger.map((l, i) => `
+                  <tr>
+                    <td class="p-3 text-xs text-slate-500">${esc(l.date)}</td>
+                    <td class="p-3"><span class="text-xs font-bold px-2 py-0.5 rounded ${l.type === '수입' ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}">${esc(l.type)}</span></td>
+                    <td class="p-3 font-semibold">${esc(l.category)}</td>
+                    <td class="p-3 text-xs text-slate-600">${esc(l.memo)}</td>
+                    <td class="p-3 text-right font-bold ${l.type === '수입' ? 'text-emerald-600' : 'text-rose-600'}">${l.type === '수입' ? '+' : '-'}${fmtWon(l.amount)}</td>
+                    <td class="p-3 text-center"><button onclick="state.ledger.splice(${i},1);saveState();renderFinanceView(document.getElementById('main-view'))" class="text-slate-400 hover:text-rose-500"><i class="fa-solid fa-trash-can text-xs"></i></button></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+    function addLedger() {
+      const cat = document.getElementById('led-cat').value.trim();
+      const amt = Number(document.getElementById('led-amt').value);
+      if (!cat || !amt) return showToast('항목과 금액을 입력해주세요.', 'error');
+      state.ledger.unshift({ id: uid('led'), date: document.getElementById('led-date').value, type: document.getElementById('led-type').value, category: cat, amount: amt, memo: document.getElementById('led-memo').value.trim() });
+      saveState(); renderFinanceView(document.getElementById('main-view'));
+    }
+
+    function renderVaultView(container) {
+      container.innerHTML = `
+        <div class="bg-white rounded-2xl p-6 shadow-card border border-slate-100 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div><h3 class="font-bold text-navy-900">서식·자료 보관함 (IndexedDB 오프라인 저장)</h3><p class="text-xs text-slate-400">HWP, PDF, Word, 이미지 등 행정사 업무 양식을 안전하게 보관합니다.</p></div>
+            <label class="touch-btn cursor-pointer px-4 py-2.5 rounded-xl bg-gold-500 text-navy-950 text-xs font-extrabold flex items-center gap-2"><i class="fa-solid fa-upload"></i> 파일 업로드<input type="file" multiple class="hidden" onchange="uploadVault(this.files)" /></label>
+          </div>
+          <div class="space-y-2">
+            ${(state.vaultMeta || []).length === 0 ? `<p class="text-sm text-slate-400 text-center py-8">보관된 파일이 없습니다.</p>` : state.vaultMeta.map((f, i) => `
+              <div class="p-3.5 rounded-xl border border-slate-200 flex items-center justify-between gap-3">
+                <div class="min-w-0"><div class="font-semibold text-sm text-navy-900 truncate"><i class="fa-regular fa-file-lines text-gold-600 mr-2"></i>${esc(f.name)}</div><div class="text-xs text-slate-400">${esc(f.date)} · ${(f.size / 1024).toFixed(1)} KB</div></div>
+                <div class="flex gap-2 shrink-0">
+                  <button onclick="downloadVault('${f.id}')" class="px-3 py-1.5 rounded-lg bg-navy-50 text-navy-900 text-xs font-bold">다운로드</button>
+                  <button onclick="delVault('${f.id}',${i})" class="text-slate-400 hover:text-rose-500 p-1"><i class="fa-solid fa-trash-can text-xs"></i></button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+    async function uploadVault(files) {
+      for (const f of files) {
+        const dataUrl = await new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(f); });
+        const id = uid('v');
+        await saveMediaToIDB(id, dataUrl, f.type, f.name);
+        state.vaultMeta.unshift({ id, name: f.name, size: f.size, date: new Date().toISOString().split('T')[0] });
+      }
+      saveState(); showToast('보관함에 저장되었습니다.'); renderVaultView(document.getElementById('main-view'));
+    }
+    async function downloadVault(id) {
+      const rec = await getMediaFromIDB(id);
+      if (!rec) return showToast('파일을 찾을 수 없습니다.', 'error');
+      const a = document.createElement('a'); a.href = rec.dataUrl; a.download = rec.name; a.click();
+    }
+    async function delVault(id, idx) { await deleteMediaFromIDB(id); state.vaultMeta.splice(idx, 1); saveState(); renderVaultView(document.getElementById('main-view')); }
+
+    function renderSettingsView(container) {
+      const s = state.settings;
+      container.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-2 bg-white rounded-2xl p-6 shadow-card border border-slate-100 space-y-4">
+            <h3 class="font-bold text-navy-900 border-b border-slate-100 pb-3">사무소 기본 정보 (모든 보고서·업무처리부·계약서 자동 반영)</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="sm:col-span-2"><label class="block text-xs text-slate-500 mb-1">사무소명</label><input type="text" id="s-officeName" value="${esc(s.officeName)}" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm font-semibold" /></div>
+              <div><label class="block text-xs text-slate-500 mb-1">업무신고번호</label><input type="text" id="s-regNo" value="${esc(s.regNo)}" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" /></div>
+              <div><label class="block text-xs text-slate-500 mb-1">담당 행정사 성명</label><input type="text" id="s-repName" value="${esc(s.repName)}" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" /></div>
+              <div><label class="block text-xs text-slate-500 mb-1">대표 전화</label><input type="text" id="s-phoneOffice" value="${esc(s.phoneOffice)}" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" /></div>
+              <div><label class="block text-xs text-slate-500 mb-1">휴대전화 1</label><input type="text" id="s-phoneMobile1" value="${esc(s.phoneMobile1)}" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" /></div>
+              <div><label class="block text-xs text-slate-500 mb-1">휴대전화 2</label><input type="text" id="s-phoneMobile2" value="${esc(s.phoneMobile2)}" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" /></div>
+              <div><label class="block text-xs text-slate-500 mb-1">사무소 주소</label><input type="text" id="s-address" value="${esc(s.address)}" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" /></div>
+              <div class="sm:col-span-2"><label class="block text-xs text-slate-500 mb-1">입금 계좌번호</label><input type="text" id="s-bankAccount" value="${esc(s.bankAccount)}" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" /></div>
+              <div class="sm:col-span-2"><label class="block text-xs text-slate-500 mb-1">하단 브랜드 문구</label><input type="text" id="s-footerBrand" value="${esc(s.footerBrand)}" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" /></div>
+            </div>
+            <button onclick="saveSettings()" class="touch-btn px-6 py-2.5 rounded-xl bg-navy-900 text-white text-sm font-bold">설정 저장</button>
+          </div>
+          <div class="bg-white rounded-2xl p-6 shadow-card border border-slate-100 space-y-3 h-fit">
+            <h3 class="font-bold text-navy-900 text-sm">데이터 백업 및 복원</h3>
+            <button onclick="exportBackupJSON()" class="touch-btn w-full py-2.5 rounded-xl bg-navy-900 text-white text-xs font-bold"><i class="fa-solid fa-download mr-1.5"></i>전체 JSON 백업</button>
+            <label class="touch-btn cursor-pointer w-full py-2.5 rounded-xl border border-slate-300 text-navy-900 text-xs font-bold flex items-center justify-center gap-2"><i class="fa-solid fa-upload"></i> JSON 복원<input type="file" accept=".json" class="hidden" onchange="importBackupJSON(this.files[0])" /></label>
+            <button onclick="confirmDialog('샘플 초기화','초기 샘플 데이터로 되돌리시겠습니까?',()=>{state=createSampleData();saveState();refreshBranding();navigate('dashboard');showToast('초기화되었습니다.');},'초기화',true)" class="w-full py-2 text-xs text-rose-500 hover:underline">샘플 데이터 초기화</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function saveSettings() {
+      const s = state.settings;
+      ['officeName', 'regNo', 'repName', 'phoneOffice', 'phoneMobile1', 'phoneMobile2', 'address', 'bankAccount', 'footerBrand'].forEach(k => {
+        s[k] = document.getElementById('s-' + k).value.trim();
+      });
+      saveState(); refreshBranding(); showToast('사무소 설정이 저장되었습니다.');
+    }
+
+    function exportBackupJSON() {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
+      a.download = `같이행정사_백업_${new Date().toISOString().split('T')[0]}.json`;
+      a.click();
+      showToast('JSON 백업 파일이 다운로드되었습니다.');
+    }
+
+    function importBackupJSON(file) {
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const p = JSON.parse(r.result);
+          if (!p.cases) throw new Error();
+          state = p; saveState(); refreshBranding(); navigate('dashboard');
+          showToast('백업 데이터가 복원되었습니다.');
+        } catch (e) { showToast('올바른 JSON 백업 파일이 아닙니다.', 'error'); }
+      };
+      r.readAsText(file);
+    }
+
+    /* =========================================================================
+       12. BOOTSTRAP
+       ========================================================================= */
+    window.onload = async function () {
+      loadState();
+      await openIDB().catch(() => {});
+      await refreshBranding();
+      updateSidebarBadges();
+      navigate('dashboard');
+    };
+  </script>
+</body>
+</html>
